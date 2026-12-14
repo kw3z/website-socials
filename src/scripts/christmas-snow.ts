@@ -1,5 +1,5 @@
 export function randomizeSnowCaps(scope: ParentNode = document) {
-  const targets = scope.querySelectorAll<HTMLElement>('.header .banner,.card,.presence,.bad-apple,.tree-panel,.window-titlebar,#onrepeat');
+  const targets = scope.querySelectorAll<HTMLElement>('.header .banner,.card,.presence,.bad-apple,.tree-panel,#onrepeat');
   targets.forEach((target) => {
     const rand = (min: number, max: number) => min + Math.random() * (max - min);
     const width = rand(16, 32);

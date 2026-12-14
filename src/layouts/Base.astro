@@ -34,7 +34,7 @@ const { title, description } = Astro.props;
     <script is:inline>
       try {
         var t = localStorage.getItem('quesz.theme');
-        if (t === 'terminal' || t === 'pixel' || t === 'os') document.documentElement.dataset.mode = t;
+        if (t === 'terminal' || t === 'pixel') document.documentElement.dataset.mode = t;
         else if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
         if (localStorage.getItem('quesz.christmas') === 'on') document.documentElement.dataset.season = 'christmas';
       } catch (e) {}

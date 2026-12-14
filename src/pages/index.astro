@@ -11,24 +11,18 @@ import TerminalMode from '../components/TerminalMode.astro';
 import Interests from '../components/Interests.astro';
 import LiveStats from '../components/LiveStats.astro';
 import BadApple from '../components/BadApple.astro';
-import WindowTitlebar from '../components/WindowTitlebar.astro';
-import DesktopDock from '../components/DesktopDock.astro';
-import DesktopMenuBar from '../components/DesktopMenuBar.astro';
 import { groups, links } from '../data/links';
 import { projects } from '../data/projects';
 import { profile } from '../data/profile';
 ---
 <Base title={`${profile.name} — links`} description={`${profile.name} (${profile.handle}): social profiles, handles and projects in one place.`}>
-  <DesktopMenuBar />
   <div class="page">
     <aside class="sidebar reveal" style="--i:0">
-      <WindowTitlebar title="profile" kind="profile" />
       <ProfileHeader />
       <Interests />
     </aside>
 
     <main id="main" class="content">
-      <WindowTitlebar title="workspace / overview" kind="workspace" />
       <section aria-labelledby="presence-h" class="reveal" style="--i:1">
         <h2 id="presence-h" class="visually-hidden">Live status</h2>
         <NowPlaying />
@@ -59,7 +53,6 @@ import { profile } from '../data/profile';
   <TerminalMode />
   <Toast />
   <KonamiNote />
-  <DesktopDock />
   <script>
     import '../scripts/theme';
     import '../scripts/christmas';

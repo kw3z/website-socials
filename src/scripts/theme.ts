@@ -13,8 +13,13 @@ function current(): Choice {
 }
 
 function apply(choice: Choice) {
+  if (choice === 'os') {
+    try { localStorage.setItem('quesz.theme', 'os'); } catch { /* The desktop still opens for this visit. */ }
+    window.location.assign('/macos/');
+    return;
+  }
   const run = () => {
-    if (choice === 'terminal' || choice === 'pixel' || choice === 'os') {
+    if (choice === 'terminal' || choice === 'pixel') {
       root.dataset.mode = choice;
     } else {
       delete root.dataset.mode;
