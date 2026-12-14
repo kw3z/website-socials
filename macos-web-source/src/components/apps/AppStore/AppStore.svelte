@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AppStoreIcon from './AppStoreIcon.svelte';
 	type ProjectLink = { label: string; href: string };
 	type Project = {
 		id: string;
@@ -49,7 +50,7 @@
 			category: 'Linux',
 			description: 'My Hyprland desktop configuration for Arch Linux.',
 			status: 'Live',
-			mark: '>_',
+			image: '/macos-desktop/projects/arch-linux.svg',
 			links: [{ label: 'Source', href: 'https://github.com/kw3z/hyprland-dots' }],
 		},
 		{
@@ -84,21 +85,22 @@
 	);
 </script>
 
+<div class="store-container">
 <section class="store">
 	<aside class="sidebar" aria-label="App Store navigation">
 		<nav class="sidebar-nav">
 			<button class="nav-item" class:active={filter === 'all'} onclick={() => (filter = 'all')}>
-				<span class="nav-symbol discover-symbol" aria-hidden="true">✦</span>
-				Discover
+				<span class="nav-symbol" aria-hidden="true"><AppStoreIcon name="discover" size={18} /></span>
+				<span class="nav-label">Discover</span>
 			</button>
 			<p class="sidebar-heading">PROJECTS</p>
 			<button class="nav-item" class:active={filter === 'live'} onclick={() => (filter = 'live')}>
-				<span class="nav-symbol live-symbol" aria-hidden="true">●</span>
-				Live projects
+				<span class="nav-symbol" aria-hidden="true"><AppStoreIcon name="live" size={18} /></span>
+				<span class="nav-label">Live projects</span>
 			</button>
 			<button class="nav-item" class:active={filter === 'archived'} onclick={() => (filter = 'archived')}>
-				<span class="nav-symbol archived-symbol" aria-hidden="true">◷</span>
-				Archived
+				<span class="nav-symbol" aria-hidden="true"><AppStoreIcon name="archive" size={18} /></span>
+				<span class="nav-label">Archived</span>
 			</button>
 		</nav>
 		<div class="sidebar-footer">
@@ -129,8 +131,8 @@
 						<p class="eyebrow">FEATURED PROJECT <span>·</span> {featured.category}</p>
 						<h2 id="featured-heading">{featured.name}</h2>
 						<p class="featured-description">{featured.description}</p>
-						<a class="primary-button" href={featured.links[0].href} target="_blank" rel="noreferrer">
-							Open <span aria-hidden="true">↗</span>
+						<a class="primary-button" href={featured.links[0].href} target="_blank" rel="noreferrer" aria-label="Open featured project" title="Open featured project">
+							<AppStoreIcon name="web" size={22} />
 						</a>
 					</div>
 					<div class="featured-art" aria-hidden="true">
@@ -151,11 +153,15 @@
 					<div class="project-list">
 						{#each listedProjects as project (project.id)}
 							<article class="project-row">
-								<div class="project-icon" class:has-image={Boolean(project.image)}>
+								<div class="project-icon" class:has-image={Boolean(project.image)} class:arch-logo={project.id === 'hyprland-dotfiles'}>
 									{#if project.image}
 										<img src={project.image} alt="" />
 									{:else}
-										<span>{project.mark}</span>
+										{#if project.id === 'cursor-pack'}
+											<AppStoreIcon name="cursor" size={30} />
+										{:else}
+											<span>{project.mark}</span>
+										{/if}
 									{/if}
 								</div>
 								<div class="project-info">
@@ -164,9 +170,13 @@
 									<p class="description">{project.description}</p>
 								</div>
 								<div class="row-actions">
-									<span class="status" class:abandoned={project.status === 'Abandoned'}>{project.status}</span>
 									{#each project.links as link (link.href)}
-										<a class="action-link" href={link.href} target="_blank" rel="noreferrer">{link.label}</a>
+										<a class="action-link" href={link.href} target="_blank" rel="noreferrer" aria-label={link.label === 'Open' ? 'Open project website' : link.label} title={link.label}>
+											{#if link.label === 'Open'}<AppStoreIcon name="web" size={19} />
+											{:else if link.label === 'Source'}<AppStoreIcon name="source" size={19} />
+											{:else if link.label === 'Preview'}<AppStoreIcon name="download" size={19} />
+											{:else}{link.label}{/if}
+										</a>
 									{/each}
 								</div>
 							</article>
@@ -179,8 +189,10 @@
 		</div>
 	</main>
 </section>
+</div>
 
 <style>
+	.store-container { width: 100%; height: 100%; min-width: 0; min-height: 0; container: app-store / inline-size; }
 	.store {
 		--sidebar-width: 11.5rem;
 		width: 100%;
@@ -194,6 +206,7 @@
 		font-size: 0.8125rem;
 		border-radius: inherit;
 		overflow: hidden;
+		font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 	}
 
 	.sidebar {
@@ -204,20 +217,22 @@
 		justify-content: space-between;
 		background: hsla(var(--system-color-dark-hsl), 0.045);
 		border-right: 1px solid hsla(var(--system-color-grey-900-hsl), 0.09);
+		font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 	}
 
-	.sidebar-nav { display: grid; align-content: start; gap: 0.22rem; }
+	.sidebar-nav { display: grid; align-content: start; gap: 0.22rem; padding-top: 0.45rem; }
 
 	.nav-item {
 		min-height: 2rem;
 		width: 100%;
 		padding: 0 0.62rem;
-		display: flex;
+		display: grid;
+		grid-template-columns: 1.2rem minmax(0, 1fr);
 		align-items: center;
 		gap: 0.55rem;
 		border-radius: 0.42rem;
 		color: inherit;
-		font: 500 0.78rem var(--system-font-family);
+		font: 500 0.78rem Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 		text-align: left;
 		cursor: var(--system-cursor-pointer), pointer;
 		transition: background-color 130ms ease, color 130ms ease;
@@ -225,10 +240,10 @@
 
 	.nav-item:hover { background: hsla(var(--system-color-grey-900-hsl), 0.07); }
 	.nav-item.active { background: var(--system-color-primary); color: var(--system-color-primary-contrast); }
-	.nav-symbol { width: 1rem; text-align: center; font-size: 0.86rem; }
-	.discover-symbol { font-size: 0.95rem; }
-	.live-symbol { font-size: 0.56rem; }
-	.archived-symbol { font-size: 1rem; line-height: 1; }
+	.nav-symbol { width: 1.2rem; height: 1.2rem; display: grid; place-items: center; opacity: 0.78; }
+	.nav-symbol :global(svg) { display: block; width: 18px; height: 18px; }
+	.nav-label { min-width: 0; }
+	.nav-item:first-child { margin-top: 0.65rem; margin-bottom: 0.45rem; }
 
 	.sidebar-heading {
 		margin: 1.2rem 0 0.28rem;
@@ -316,7 +331,7 @@
 	}
 
 	.search-field > svg { width: 0.88rem; height: 0.88rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; opacity: 0.5; }
-	.search-field input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: 400 0.72rem var(--system-font-family); }
+	.search-field input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: 400 0.72rem Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 	.search-field input::placeholder { color: inherit; opacity: 0.45; }
 	.search-field input:focus-visible { box-shadow: none; }
 
@@ -327,7 +342,7 @@
 		border-radius: 50%;
 		background: hsla(var(--system-color-grey-900-hsl), 0.22);
 		color: var(--system-color-light);
-		font: 500 0.84rem var(--system-font-family);
+		font: 500 0.84rem Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 		line-height: 1;
 		cursor: var(--system-cursor-pointer), pointer;
 	}
@@ -378,19 +393,18 @@
 	.featured-art img { width: 64%; height: 64%; object-fit: contain; filter: drop-shadow(0 0.25rem 0.45rem hsla(0, 0%, 0%, 0.16)); }
 
 	.primary-button {
-		min-width: 3.8rem;
-		min-height: 1.7rem;
+		width: 2.65rem;
+		height: 2.65rem;
 		margin-top: 0.75rem;
-		padding: 0.25rem 0.68rem;
+		padding: 0;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.42rem;
 		border: 1px solid hsla(var(--system-color-primary-hsl), 0.18);
 		border-radius: 999px;
 		background: var(--system-color-primary);
 		color: var(--system-color-primary-contrast);
-		font: 600 0.7rem var(--system-font-family);
+		font: 600 0.7rem Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 		text-decoration: none;
 		cursor: var(--system-cursor-pointer), pointer;
 		transition: filter 120ms ease, transform 120ms ease;
@@ -432,6 +446,7 @@
 
 	.project-icon.has-image { background: var(--system-color-light); }
 	.project-icon img { width: 100%; height: 100%; object-fit: cover; }
+	.project-icon.arch-logo img { object-fit: contain; padding: 0.28rem; }
 
 	.project-info { min-width: 0; }
 	.project-info h3 { margin: 0; font-size: 0.84rem; font-weight: 600; letter-spacing: -0.01em; }
@@ -441,9 +456,9 @@
 	.row-actions { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 0.35rem; }
 
 	.action-link {
-		min-width: 3.2rem;
-		min-height: 1.55rem;
-		padding: 0.22rem 0.58rem;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -451,7 +466,7 @@
 		border-radius: 999px;
 		background: hsla(var(--system-color-primary-hsl), 0.1);
 		color: var(--system-color-primary);
-		font: 600 0.66rem var(--system-font-family);
+		font: 600 0.66rem Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 		text-decoration: none;
 		white-space: nowrap;
 		cursor: var(--system-cursor-pointer), pointer;
@@ -459,28 +474,26 @@
 	}
 
 	.action-link:hover { background: hsla(var(--system-color-primary-hsl), 0.18); transform: translateY(-1px); }
-	.status { margin-right: 0.15rem; color: #43a66c; font-size: 0.62rem; font-weight: 550; white-space: nowrap; }
-	.status.abandoned { color: hsla(var(--system-color-light-contrast-hsl), 0.53); }
 
 	.empty-state { margin: 1rem 0; padding: 1.1rem; border-radius: 0.65rem; background: hsla(var(--system-color-dark-hsl), 0.04); text-align: center; opacity: 0.64; }
 
-	@media (max-width: 740px) {
+	@container app-store (max-width: 740px) {
 		.store { --sidebar-width: 9.2rem; }
 		.sidebar { padding-inline: 0.45rem; }
 		.toolbar { padding-inline: 0.85rem; }
 		.scroll-area { padding: 0.85rem; }
 		.project-row { grid-template-columns: 2.8rem minmax(0, 1fr); gap: 0.65rem; }
 		.project-icon { width: 2.6rem; height: 2.6rem; }
-		.row-actions { grid-column: 2; justify-content: start; }
+		.row-actions { grid-column: 2; justify-content: end; }
 	}
 
-	@media (max-width: 520px) {
+	@container app-store (max-width: 520px) {
 		.store { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
 		.sidebar { padding: 0.4rem 0.5rem; border-right: 0; border-bottom: 1px solid hsla(var(--system-color-grey-900-hsl), 0.09); }
-		.sidebar-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; }
+		.sidebar-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; padding-top: 0.55rem; }
 		.sidebar-heading, .sidebar-footer { display: none; }
-		.nav-item { justify-content: center; padding-inline: 0.25rem; font-size: 0.67rem; }
-		.nav-symbol { display: none; }
+		.nav-item { padding-inline: 0.25rem; font-size: 0.67rem; }
+		.nav-item:first-child { margin: 0; }
 		.featured { min-height: 8.8rem; padding: 0.85rem; }
 		.featured-art { width: 4.4rem; height: 4.4rem; border-radius: 1rem; }
 		.featured h2 { font-size: 1.4rem; }

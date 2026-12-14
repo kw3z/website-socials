@@ -73,7 +73,7 @@ const appstore = create_app_config({
 	resizable: true,
 
 	height: 720,
-	width: 960,
+	width: 1080,
 });
 
 export const apps_config = {

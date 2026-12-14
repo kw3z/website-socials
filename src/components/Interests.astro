@@ -1,15 +1,17 @@
 ---
 import SectionHeading from './SectionHeading.astro';
-import linuxIcon from '../assets/icons/interests/linux.svg?raw';
+import archLinux from '../assets/images/projects/arch-linux.svg?raw';
 import animeIcon from '../assets/icons/interests/anime.svg?raw';
 import gamepadIcon from '../assets/icons/interests/gamepad.svg?raw';
 import pixelArtIcon from '../assets/icons/interests/pixel-art.svg?raw';
+
+const archLinuxIcon = archLinux.replace('fill="#1793d1"', 'fill="currentColor"');
 ---
 <section class="interests" aria-labelledby="interests-heading">
   <SectionHeading id="interests-heading" title="Interests" />
   <div class="interest-grid">
     <a class="interest card glass" href="https://github.com/kw3z/hyprland-dots" target="_blank" rel="noopener noreferrer" aria-label="View my Arch Linux and Hyprland dotfiles">
-      <span class="interest-icon" aria-hidden="true" set:html={linuxIcon}></span>
+      <span class="interest-icon arch-linux-icon" aria-hidden="true" set:html={archLinuxIcon}></span>
       <div><h3>Linux</h3><p>Arch Linux · Hyprland WM</p></div>
     </a>
     <a class="interest card glass" href="https://anilist.co/user/Quesz/" target="_blank" rel="noopener noreferrer" aria-label="Open my AniList profile">
@@ -34,6 +36,8 @@ import pixelArtIcon from '../assets/icons/interests/pixel-art.svg?raw';
   .interest:hover,.interest:focus-visible { transform:translateY(-2px); box-shadow:var(--elev-2),inset 0 0 40px color-mix(in srgb,var(--accent) 8%,transparent); background:color-mix(in srgb,var(--glass-bg) 94%,var(--accent) 6%); }
   .interest-icon { flex:none; width:36px; height:36px; display:grid; place-items:center; border-radius:var(--radius-sm); background:var(--accent-subtle); color:var(--accent); transition:background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard); }
   .interest-icon :global(svg) { display:block; width:24px; height:24px; }
+  .arch-linux-icon { color:var(--accent); }
+  .arch-linux-icon :global(svg) { display:block; width:30px; height:30px; }
   .interest div { flex: 1; min-width: 0; }
   .interest h3 { font: 600 1rem/1.25 var(--font-ui); }
   .interest p { color: var(--text-muted); font: 400 .75rem/1.4 var(--font-ui); margin-top: 3px; }

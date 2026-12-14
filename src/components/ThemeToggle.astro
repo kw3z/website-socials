@@ -15,18 +15,21 @@ import desktopIcon from '../assets/icons/os/mac-finder.svg?raw';
 
 <style>
   .toggle {
-    display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-pill);
-    background: var(--surface); box-shadow: var(--elev-1), 0 0 0 1px var(--border);
+    display:inline-flex; flex:0 0 auto; flex-direction:row-reverse; gap:0; width:max-content; max-width:42px; overflow:hidden; padding:3px; border-radius:var(--radius-pill); box-sizing:border-box;
+    background:var(--surface); box-shadow:var(--elev-1),0 0 0 1px var(--border);
+    transition:max-width 520ms cubic-bezier(.22,1,.36,1),gap 520ms cubic-bezier(.22,1,.36,1);
   }
+  .toggle:hover,.toggle:focus-within { max-width:220px; gap:2px; }
   button {
-    position:relative; display:grid; place-items:center; width:36px; height:32px; border-radius:var(--radius-pill);
-    color:var(--text-muted);
+    position:relative; display:grid; place-items:center; flex:none; width:0; min-width:0; height:32px; padding:0; overflow:hidden; border-radius:var(--radius-pill);
+    color:var(--text-muted); opacity:0; transition:width 520ms cubic-bezier(.22,1,.36,1),opacity 300ms ease;
   }
+  .toggle button[aria-pressed='true'] { width:36px; min-width:36px; opacity:1; }
+  .toggle:hover button,.toggle:focus-within button { width:36px; min-width:36px; opacity:1; }
   button :global(svg) { display:block; width:16px; height:16px; }
   button:hover { color: var(--text); }
   button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
   button::after { content:attr(data-tooltip); position:absolute; z-index:20; inset-inline-start:50%; top:calc(100% + 10px); width:max-content; max-width:180px; padding:6px 9px; border:1px solid var(--border); border-radius:8px; color:var(--text); background:var(--surface); box-shadow:var(--elev-2); font:500 11px/1.2 var(--font-ui); white-space:nowrap; pointer-events:none; opacity:0; transform:translate(-50%,-3px); transition:opacity var(--dur-fast),transform var(--dur-fast); }
   button:hover::after,button:focus-visible::after { opacity:1; transform:translate(-50%,0); }
   @media (max-width:420px) { button::after { top:auto; bottom:calc(100% + 8px); } }
-  @media (prefers-reduced-motion:reduce) { button::after { transition:none; } }
 </style>

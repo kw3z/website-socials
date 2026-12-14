@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { preferences } from '🍎/state/preferences.svelte.ts';
+	import avatar from '🍎/assets/images/quesz-avatar.png';
 	import InstagramIcon from '~icons/mdi/instagram';
 	import YoutubeIcon from '~icons/mdi/youtube';
 	import LinkIcon from '~icons/mdi/link-variant';
@@ -33,7 +34,7 @@
 	</aside>
 
 	<section class="content">
-		<img height="200" width="200" src="/macos-desktop/quesz-avatar.png" alt="Quesz" />
+		<img height="200" width="200" src={avatar} alt="Quesz" />
 
 		<br />
 
