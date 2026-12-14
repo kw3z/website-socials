@@ -4,7 +4,6 @@ import { defineConfig } from 'vite';
 import { imagetools } from 'vite-imagetools';
 import { VitePWA } from 'vite-plugin-pwa';
 
-import { prefetch } from './prefetch-plugin';
 
 export default defineConfig({
 	base: '/macos-desktop/',
@@ -14,8 +13,6 @@ export default defineConfig({
 	},
 	plugins: [
 		svelte(),
-		prefetch(),
-
 		UnpluginIcons({ autoInstall: true, compiler: 'svelte' }),
 		VitePWA({
 			// Let vite-plugin-pwa handle the web manifest + registration, but write

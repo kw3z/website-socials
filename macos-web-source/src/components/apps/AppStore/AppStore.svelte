@@ -137,6 +137,8 @@
 		flex-direction: column;
 		color: var(--system-color-light-contrast);
 		background: var(--system-color-light);
+		font-family: var(--system-font-family);
+		font-size: 0.875rem;
 		border-radius: inherit;
 		overflow: hidden;
 	}
@@ -154,8 +156,8 @@
 	.eyebrow {
 		margin: 0 0 0.25rem;
 		font-size: 0.66rem;
-		font-weight: 750;
-		letter-spacing: 0.11em;
+		font-weight: 600;
+		letter-spacing: 0.075em;
 		opacity: 0.56;
 	}
 
@@ -163,8 +165,8 @@
 	.section-heading h2 {
 		margin: 0;
 		font-size: 1.2rem;
-		font-weight: 720;
-		letter-spacing: -0.035em;
+		font-weight: 600;
+		letter-spacing: -0.025em;
 	}
 
 	.project-count,
@@ -208,8 +210,9 @@
 
 	.featured h2 {
 		margin: 0.2rem 0 0.35rem;
-		font-size: clamp(1.45rem, 3vw, 2rem);
-		letter-spacing: -0.05em;
+		font-size: clamp(1.45rem, 3vw, 1.8rem);
+		font-weight: 600;
+		letter-spacing: -0.035em;
 	}
 
 	.featured-copy > p:not(.eyebrow) {
@@ -227,16 +230,22 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.6rem;
-		border-radius: 999px;
-		background: #168d84;
-		color: white;
+		border: 1px solid hsla(var(--system-color-primary-hsl), 0.2);
+		border-radius: 0.45rem;
+		background: var(--system-color-primary);
+		color: var(--system-color-primary-contrast);
+		font-family: var(--system-font-family);
 		font-size: 0.75rem;
-		font-weight: 700;
+		font-weight: 500;
 		text-decoration: none;
-		transition: transform 140ms ease, filter 140ms ease;
+		cursor: var(--system-cursor-pointer), pointer;
+		transition: background-color 140ms ease, transform 140ms ease;
 	}
 
-	.primary-link:hover { transform: translateY(-1px); filter: brightness(1.08); }
+	.primary-link:hover {
+		transform: translateY(-1px);
+		background: hsla(var(--system-color-primary-hsl), 0.86);
+	}
 
 	.featured-art {
 		width: 8.5rem;
@@ -293,7 +302,7 @@
 		background: linear-gradient(145deg, #70d7cf, #168d84);
 		color: white;
 		font-size: 1.25rem;
-		font-weight: 750;
+		font-weight: 600;
 		box-shadow: inset 0 1px 0 hsla(0, 0%, 100%, 0.35);
 	}
 
@@ -306,7 +315,7 @@
 		background: hsla(145, 55%, 45%, 0.14);
 		color: #23804b;
 		font-size: 0.62rem;
-		font-weight: 700;
+		font-weight: 500;
 	}
 
 	.status.abandoned { background: hsla(30, 75%, 50%, 0.14); color: #a45b23; }
@@ -314,11 +323,11 @@
 	.category {
 		margin: 0.75rem 0 0.2rem;
 		font-size: 0.66rem;
-		font-weight: 650;
+		font-weight: 500;
 		opacity: 0.55;
 	}
 
-	.project-card h3 { margin: 0; font-size: 0.94rem; letter-spacing: -0.025em; }
+	.project-card h3 { margin: 0; font-size: 0.94rem; font-weight: 600; letter-spacing: -0.02em; }
 
 	.description {
 		min-height: 2.5rem;
@@ -331,19 +340,28 @@
 	.card-links { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 	.card-links a {
-		padding: 0.32rem 0.52rem;
+		min-height: 1.8rem;
+		padding: 0.3rem 0.55rem;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		border-radius: 0.48rem;
-		background: hsla(var(--system-color-grey-900-hsl), 0.07);
+		border: 1px solid hsla(var(--system-color-grey-900-hsl), 0.1);
+		border-radius: 0.42rem;
+		background: hsla(var(--system-color-dark-hsl), 0.06);
 		color: inherit;
+		font-family: var(--system-font-family);
 		font-size: 0.65rem;
-		font-weight: 650;
+		font-weight: 500;
 		text-decoration: none;
+		cursor: var(--system-cursor-pointer), pointer;
+		transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
 	}
 
-	.card-links a:hover { background: hsla(174, 65%, 45%, 0.18); }
+	.card-links a:hover {
+		border-color: hsla(var(--system-color-primary-hsl), 0.3);
+		background: hsla(var(--system-color-primary-hsl), 0.1);
+		color: var(--system-color-primary);
+	}
 
 	@media (max-width: 620px) {
 		.store-content { padding: 0.75rem; }
