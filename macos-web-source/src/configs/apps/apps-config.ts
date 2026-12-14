@@ -71,6 +71,9 @@ const viewSource = create_app_config({
 const appstore = create_app_config({
 	title: 'App Store',
 	resizable: true,
+
+	height: 720,
+	width: 960,
 });
 
 export const apps_config = {

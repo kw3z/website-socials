@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="#e8e4da" />
+    </pattern>
+    <mask id="spark">
+      <path d="M20 1.5C22.2 12.2 27.8 17.8 38.5 20 27.8 22.2 22.2 27.8 20 38.5 17.8 27.8 12.2 22.2 1.5 20 12.2 17.8 17.8 12.2 20 1.5Z" fill="white" />
+    </mask>
+  </defs>
+  <rect width="40" height="40" fill="url(#dots)" mask="url(#spark)" />
+</svg>
