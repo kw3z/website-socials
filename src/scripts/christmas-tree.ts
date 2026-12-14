@@ -1,3 +1,5 @@
+export {};
+
 type Wish = { id: string; ornament: string; sender: string; isPublic: boolean; mine: boolean; message: string | null; createdAt: string };
 type TreeData = {
   tree: { slug: string; name: string; accepting: boolean; revealAt: string; acceptUntil: string; createdAt: string };
@@ -135,7 +137,7 @@ function renderTree(data: TreeData) {
     ? 'The wishes have opened. Private notes stay between the sender and the tree owner.'
     : `Every wish is wrapped until ${revealDate}. You can see the ornaments gather here in the meantime.`;
   drawOrnaments(wishes);
-  drawWishList(wishes, isOwner, revealed);
+  drawWishList(wishes, revealed);
   bindTreeEvents(tree.slug, isOwner, accepting, wishes, revealDate);
 }
 
@@ -158,7 +160,7 @@ function drawOrnaments(wishes: Wish[]) {
   });
 }
 
-function drawWishList(wishes: Wish[], isOwner: boolean, revealed: boolean) {
+function drawWishList(wishes: Wish[], revealed: boolean) {
   const host = root!.querySelector<HTMLElement>('[data-wish-list]')!;
   if (!wishes.length) {
     const empty = document.createElement('p');
