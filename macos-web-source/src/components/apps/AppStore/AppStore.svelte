@@ -10,6 +10,7 @@
 		mark?: string;
 		links: ProjectLink[];
 	};
+	type Filter = 'all' | 'live' | 'archived';
 
 	const projects: Project[] = [
 		{
@@ -19,7 +20,7 @@
 			description: 'A mock Three.js website experiment made to be explored.',
 			status: 'Live',
 			image: '/macos-desktop/projects/po-uta.svg',
-			links: [{ label: 'Open project', href: 'https://po-uta.vercel.app' }],
+			links: [{ label: 'Open', href: 'https://po-uta.vercel.app' }],
 		},
 		{
 			id: 'tmtbl',
@@ -29,7 +30,7 @@
 			status: 'Live',
 			image: '/macos-desktop/projects/tmtbl.png',
 			links: [
-				{ label: 'Live build', href: 'https://tmtbl.vercel.app/' },
+				{ label: 'Open', href: 'https://tmtbl.vercel.app/' },
 				{ label: 'Source', href: 'https://github.com/kw3z/TMTBL' },
 			],
 		},
@@ -40,7 +41,7 @@
 			description: 'A black cursor set with rounded shapes.',
 			status: 'Live',
 			mark: '↖',
-			links: [{ label: 'View on GitHub', href: 'https://github.com/kw3z/blackplusRoundcursors' }],
+			links: [{ label: 'Source', href: 'https://github.com/kw3z/blackplusRoundcursors' }],
 		},
 		{
 			id: 'hyprland-dotfiles',
@@ -49,7 +50,7 @@
 			description: 'My Hyprland desktop configuration for Arch Linux.',
 			status: 'Live',
 			mark: '>_',
-			links: [{ label: 'View on GitHub', href: 'https://github.com/kw3z/hyprland-dots' }],
+			links: [{ label: 'Source', href: 'https://github.com/kw3z/hyprland-dots' }],
 		},
 		{
 			id: 'orbit',
@@ -58,316 +59,432 @@
 			description: 'An AniList companion concept for finding what to watch next.',
 			status: 'Abandoned',
 			image: '/macos-desktop/projects/orbit.png',
-			links: [{ label: 'Open archive', href: 'https://get-orbit.pages.dev' }],
+			links: [{ label: 'Preview', href: 'https://get-orbit.pages.dev' }],
 		},
 	];
 
 	const featured = projects[0];
-	const otherProjects = projects.slice(1);
+	let filter = $state<Filter>('all');
+	let search = $state('');
+	const normalizedSearch = $derived(search.trim().toLowerCase());
+	const visibleProjects = $derived(
+		projects.filter((project) => {
+			const matchesFilter =
+				filter === 'all' || (filter === 'live' ? project.status === 'Live' : project.status === 'Abandoned');
+			const matchesSearch =
+				!normalizedSearch ||
+				`${project.name} ${project.category} ${project.description}`.toLowerCase().includes(normalizedSearch);
+			return matchesFilter && matchesSearch;
+		}),
+	);
+	const featuredVisible = $derived(visibleProjects.some((project) => project.id === featured.id));
+	const listedProjects = $derived(visibleProjects.filter((project) => project.id !== featured.id));
+	const sectionTitle = $derived(
+		filter === 'archived' ? 'Archived' : filter === 'live' ? 'Live projects' : 'All projects',
+	);
 </script>
 
 <section class="store">
-	<header class="store-header app-window-drag-handle">
-		<div>
-			<p class="eyebrow">MADE BY QUESZ</p>
-			<h1>Projects</h1>
+	<aside class="sidebar" aria-label="App Store navigation">
+		<nav class="sidebar-nav">
+			<button class="nav-item" class:active={filter === 'all'} onclick={() => (filter = 'all')}>
+				<span class="nav-symbol discover-symbol" aria-hidden="true">✦</span>
+				Discover
+			</button>
+			<p class="sidebar-heading">PROJECTS</p>
+			<button class="nav-item" class:active={filter === 'live'} onclick={() => (filter = 'live')}>
+				<span class="nav-symbol live-symbol" aria-hidden="true">●</span>
+				Live projects
+			</button>
+			<button class="nav-item" class:active={filter === 'archived'} onclick={() => (filter = 'archived')}>
+				<span class="nav-symbol archived-symbol" aria-hidden="true">◷</span>
+				Archived
+			</button>
+		</nav>
+		<div class="sidebar-footer">
+			<span class="avatar">Q</span>
+			<span><strong>Quesz</strong><small>Project collection</small></span>
 		</div>
-		<span class="project-count">{projects.length} projects</span>
-	</header>
+	</aside>
 
-	<main class="store-content">
-		<section class="featured" aria-labelledby="featured-heading">
-			<div class="featured-copy">
-				<p class="eyebrow">FEATURED PROJECT</p>
-				<h2 id="featured-heading">{featured.name}</h2>
-				<p>{featured.description}</p>
-				<a class="primary-link" href={featured.links[0].href} target="_blank" rel="noreferrer">
-					Open project <span aria-hidden="true">↗</span>
-				</a>
+	<main class="main-content">
+		<header class="toolbar">
+			<div class="page-title">
+				<p class="eyebrow">APP STORE</p>
+				<h1>{filter === 'all' ? 'Discover' : sectionTitle}</h1>
 			</div>
-			<div class="featured-art" aria-hidden="true">
-				<img src={featured.image} alt="" />
-			</div>
-		</section>
+			<label class="search-field">
+				<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+				<input bind:value={search} type="search" placeholder="Search projects" aria-label="Search projects" />
+				{#if search}
+					<button class="clear-search" onclick={() => (search = '')} aria-label="Clear search">×</button>
+				{/if}
+			</label>
+		</header>
 
-		<div class="section-heading">
-			<div>
-				<p class="eyebrow">THE COLLECTION</p>
-				<h2>All projects</h2>
-			</div>
-			<span>{otherProjects.length} more</span>
-		</div>
-
-		<section class="project-grid" aria-label="All other projects">
-			{#each otherProjects as project (project.id)}
-				<article class="project-card">
-					<div class="card-topline">
-						<div class="project-icon" class:has-image={Boolean(project.image)}>
-							{#if project.image}
-								<img src={project.image} alt="" />
-							{:else}
-								<span>{project.mark}</span>
-							{/if}
-						</div>
-						<span class="status" class:abandoned={project.status === 'Abandoned'}>
-							{project.status}
-						</span>
+		<div class="scroll-area">
+			{#if featuredVisible && filter !== 'archived'}
+				<section class="featured" aria-labelledby="featured-heading">
+					<div class="featured-copy">
+						<p class="eyebrow">FEATURED PROJECT <span>·</span> {featured.category}</p>
+						<h2 id="featured-heading">{featured.name}</h2>
+						<p class="featured-description">{featured.description}</p>
+						<a class="primary-button" href={featured.links[0].href} target="_blank" rel="noreferrer">
+							Open <span aria-hidden="true">↗</span>
+						</a>
 					</div>
-					<p class="category">{project.category}</p>
-					<h3>{project.name}</h3>
-					<p class="description">{project.description}</p>
-					<div class="card-links">
-						{#each project.links as link (link.href)}
-							<a href={link.href} target="_blank" rel="noreferrer">
-								{link.label}<span aria-hidden="true">↗</span>
-							</a>
+					<div class="featured-art" aria-hidden="true">
+						<img src={featured.image} alt="" />
+					</div>
+				</section>
+			{/if}
+
+			<section class="project-section" aria-labelledby="projects-heading">
+				<div class="section-heading">
+					<div>
+						<h2 id="projects-heading">{search ? 'Search results' : sectionTitle}</h2>
+						<p>{visibleProjects.length} {visibleProjects.length === 1 ? 'project' : 'projects'}</p>
+					</div>
+				</div>
+
+				{#if listedProjects.length > 0}
+					<div class="project-list">
+						{#each listedProjects as project (project.id)}
+							<article class="project-row">
+								<div class="project-icon" class:has-image={Boolean(project.image)}>
+									{#if project.image}
+										<img src={project.image} alt="" />
+									{:else}
+										<span>{project.mark}</span>
+									{/if}
+								</div>
+								<div class="project-info">
+									<h3>{project.name}</h3>
+									<p class="category">{project.category}</p>
+									<p class="description">{project.description}</p>
+								</div>
+								<div class="row-actions">
+									<span class="status" class:abandoned={project.status === 'Abandoned'}>{project.status}</span>
+									{#each project.links as link (link.href)}
+										<a class="action-link" href={link.href} target="_blank" rel="noreferrer">{link.label}</a>
+									{/each}
+								</div>
+							</article>
 						{/each}
 					</div>
-				</article>
-			{/each}
-		</section>
+				{:else if !featuredVisible}
+					<p class="empty-state">No projects match this search.</p>
+				{/if}
+			</section>
+		</div>
 	</main>
 </section>
 
 <style>
 	.store {
+		--sidebar-width: 11.5rem;
+		width: 100%;
 		height: 100%;
 		min-height: 0;
-		display: flex;
-		flex-direction: column;
+		display: grid;
+		grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
 		color: var(--system-color-light-contrast);
 		background: var(--system-color-light);
 		font-family: var(--system-font-family);
-		font-size: 0.875rem;
+		font-size: 0.8125rem;
 		border-radius: inherit;
 		overflow: hidden;
 	}
 
-	.store-header {
-		flex: 0 0 auto;
-		min-height: 4.5rem;
-		padding: 0.9rem 1.25rem 0.75rem;
+	.sidebar {
+		min-height: 0;
+		padding: 1.15rem 0.7rem 0.8rem;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		background: hsla(var(--system-color-dark-hsl), 0.045);
+		border-right: 1px solid hsla(var(--system-color-grey-900-hsl), 0.09);
+	}
+
+	.sidebar-nav { display: grid; align-content: start; gap: 0.22rem; }
+
+	.nav-item {
+		min-height: 2rem;
+		width: 100%;
+		padding: 0 0.62rem;
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		border-radius: 0.42rem;
+		color: inherit;
+		font: 500 0.78rem var(--system-font-family);
+		text-align: left;
+		cursor: var(--system-cursor-pointer), pointer;
+		transition: background-color 130ms ease, color 130ms ease;
+	}
+
+	.nav-item:hover { background: hsla(var(--system-color-grey-900-hsl), 0.07); }
+	.nav-item.active { background: var(--system-color-primary); color: var(--system-color-primary-contrast); }
+	.nav-symbol { width: 1rem; text-align: center; font-size: 0.86rem; }
+	.discover-symbol { font-size: 0.95rem; }
+	.live-symbol { font-size: 0.56rem; }
+	.archived-symbol { font-size: 1rem; line-height: 1; }
+
+	.sidebar-heading {
+		margin: 1.2rem 0 0.28rem;
+		padding: 0 0.62rem;
+		font-size: 0.61rem;
+		font-weight: 600;
+		letter-spacing: 0.055em;
+		opacity: 0.48;
+	}
+
+	.sidebar-footer {
+		padding: 0.65rem 0.25rem 0.1rem;
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		border-top: 1px solid hsla(var(--system-color-grey-900-hsl), 0.1);
+	}
+
+	.avatar {
+		width: 1.8rem;
+		height: 1.8rem;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--system-color-primary);
+		color: var(--system-color-primary-contrast);
+		font-size: 0.78rem;
+		font-weight: 600;
+	}
+
+	.sidebar-footer strong,
+	.sidebar-footer small { display: block; }
+	.sidebar-footer strong { font-size: 0.72rem; font-weight: 600; }
+	.sidebar-footer small { margin-top: 0.12rem; font-size: 0.62rem; opacity: 0.58; }
+
+	.main-content {
+		min-width: 0;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.toolbar {
+		min-height: 4.1rem;
+		padding: 0.72rem 1.2rem 0.68rem 1.4rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		border-bottom: 1px solid hsla(var(--system-color-grey-900-hsl), 0.1);
+		gap: 1rem;
+		border-bottom: 1px solid hsla(var(--system-color-grey-900-hsl), 0.09);
 	}
 
 	.eyebrow {
-		margin: 0 0 0.25rem;
-		font-size: 0.66rem;
+		margin: 0 0 0.22rem;
+		font-size: 0.6rem;
 		font-weight: 600;
-		letter-spacing: 0.075em;
-		opacity: 0.56;
+		letter-spacing: 0.055em;
+		opacity: 0.53;
 	}
 
-	.store-header h1,
-	.section-heading h2 {
+	.page-title h1 {
 		margin: 0;
-		font-size: 1.2rem;
-		font-weight: 600;
-		letter-spacing: -0.025em;
+		font-size: 1.42rem;
+		font-weight: 650;
+		letter-spacing: -0.035em;
+		line-height: 1.15;
 	}
 
-	.project-count,
-	.section-heading > span {
-		padding: 0.35rem 0.65rem;
-		border-radius: 999px;
-		background: hsla(var(--system-color-grey-900-hsl), 0.07);
-		font-size: 0.72rem;
-		opacity: 0.72;
+	.search-field {
+		width: min(13.5rem, 42%);
+		height: 1.85rem;
+		padding: 0 0.52rem;
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		border: 1px solid hsla(var(--system-color-grey-900-hsl), 0.11);
+		border-radius: 0.48rem;
+		background: hsla(var(--system-color-dark-hsl), 0.055);
+		color: inherit;
 	}
 
-	.store-content {
+	.search-field:focus-within {
+		border-color: hsla(var(--system-color-primary-hsl), 0.5);
+		box-shadow: var(--system-focus-outline);
+	}
+
+	.search-field > svg { width: 0.88rem; height: 0.88rem; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; opacity: 0.5; }
+	.search-field input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: 400 0.72rem var(--system-font-family); }
+	.search-field input::placeholder { color: inherit; opacity: 0.45; }
+	.search-field input:focus-visible { box-shadow: none; }
+
+	.clear-search {
+		width: 1rem;
+		height: 1rem;
+		flex: 0 0 auto;
+		border-radius: 50%;
+		background: hsla(var(--system-color-grey-900-hsl), 0.22);
+		color: var(--system-color-light);
+		font: 500 0.84rem var(--system-font-family);
+		line-height: 1;
+		cursor: var(--system-cursor-pointer), pointer;
+	}
+
+	.scroll-area {
 		min-height: 0;
 		overflow-y: auto;
-		padding: 1rem 1.2rem 1.5rem;
+		padding: 1.05rem 1.3rem 1.35rem;
 		scrollbar-width: thin;
-		scrollbar-color: hsla(var(--system-color-grey-900-hsl), 0.25) transparent;
+		scrollbar-color: hsla(var(--system-color-grey-900-hsl), 0.22) transparent;
 	}
 
 	.featured {
-		min-height: 10.5rem;
-		padding: 1.25rem 1.35rem;
+		min-height: 10.4rem;
+		padding: 1.05rem 1.2rem;
 		position: relative;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1.5rem;
-		border: 1px solid hsla(var(--system-color-grey-900-hsl), 0.1);
-		border-radius: 1rem;
+		gap: 1.25rem;
+		border-radius: 0.85rem;
 		background:
-			radial-gradient(ellipse at 82% 48%, hsla(173, 68%, 55%, 0.2), transparent 40%),
-			hsla(var(--system-color-grey-900-hsl), 0.035);
+			radial-gradient(ellipse at 86% 30%, hsla(var(--system-color-primary-hsl), 0.25), transparent 39%),
+			linear-gradient(115deg, hsla(var(--system-color-primary-hsl), 0.1), hsla(var(--system-color-dark-hsl), 0.04));
 		overflow: hidden;
 	}
 
-	.featured-copy {
-		max-width: 29rem;
-		position: relative;
-		z-index: 1;
-	}
-
-	.featured h2 {
-		margin: 0.2rem 0 0.35rem;
-		font-size: clamp(1.45rem, 3vw, 1.8rem);
-		font-weight: 600;
-		letter-spacing: -0.035em;
-	}
-
-	.featured-copy > p:not(.eyebrow) {
-		max-width: 28rem;
-		margin: 0;
-		font-size: 0.84rem;
-		line-height: 1.5;
-		opacity: 0.72;
-	}
-
-	.primary-link {
-		width: fit-content;
-		margin-top: 0.9rem;
-		padding: 0.5rem 0.78rem;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
-		border: 1px solid hsla(var(--system-color-primary-hsl), 0.2);
-		border-radius: 0.45rem;
-		background: var(--system-color-primary);
-		color: var(--system-color-primary-contrast);
-		font-family: var(--system-font-family);
-		font-size: 0.75rem;
-		font-weight: 500;
-		text-decoration: none;
-		cursor: var(--system-cursor-pointer), pointer;
-		transition: background-color 140ms ease, transform 140ms ease;
-	}
-
-	.primary-link:hover {
-		transform: translateY(-1px);
-		background: hsla(var(--system-color-primary-hsl), 0.86);
-	}
+	.featured-copy { max-width: 26rem; position: relative; z-index: 1; }
+	.featured .eyebrow span { padding: 0 0.12rem; }
+	.featured h2 { margin: 0.35rem 0 0.25rem; font-size: 1.82rem; font-weight: 650; letter-spacing: -0.045em; }
+	.featured-description { max-width: 24rem; margin: 0; font-size: 0.79rem; line-height: 1.45; opacity: 0.7; }
 
 	.featured-art {
-		width: 8.5rem;
-		height: 8.5rem;
+		width: 6.6rem;
+		height: 6.6rem;
+		margin-right: 0.45rem;
 		flex: 0 0 auto;
-		border-radius: 1.7rem;
-		background: hsla(174, 65%, 55%, 0.12);
-		box-shadow: 0 0.8rem 2rem hsla(0, 0%, 0%, 0.17);
-		overflow: hidden;
-		transform: rotate(5deg);
-	}
-
-	.featured-art img { width: 100%; height: 100%; object-fit: cover; }
-
-	.section-heading {
-		margin: 1.35rem 0 0.75rem;
-		display: flex;
-		align-items: end;
-		justify-content: space-between;
-	}
-
-	.section-heading h2 { font-size: 1rem; }
-	.section-heading > span { padding: 0; background: none; }
-
-	.project-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
-	}
-
-	.project-card {
-		min-width: 0;
-		padding: 0.9rem;
-		border: 1px solid hsla(var(--system-color-grey-900-hsl), 0.11);
-		border-radius: 0.9rem;
-		background: hsla(var(--system-color-grey-900-hsl), 0.025);
-		transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
-	}
-
-	.project-card:hover {
-		transform: translateY(-2px);
-		background: hsla(var(--system-color-grey-900-hsl), 0.055);
-		border-color: hsla(var(--system-color-grey-900-hsl), 0.2);
-	}
-
-	.card-topline { display: flex; justify-content: space-between; align-items: start; }
-
-	.project-icon {
-		width: 2.8rem;
-		height: 2.8rem;
 		display: grid;
 		place-items: center;
-		border-radius: 0.8rem;
-		background: linear-gradient(145deg, #70d7cf, #168d84);
-		color: white;
-		font-size: 1.25rem;
-		font-weight: 600;
-		box-shadow: inset 0 1px 0 hsla(0, 0%, 100%, 0.35);
+		border: 1px solid hsla(0, 0%, 100%, 0.13);
+		border-radius: 1.45rem;
+		background: linear-gradient(145deg, hsla(var(--system-color-primary-hsl), 0.62), hsla(var(--system-color-primary-hsl), 0.24));
+		box-shadow: 0 0.7rem 1.5rem hsla(0, 0%, 0%, 0.18);
+		transform: rotate(4deg);
+		overflow: hidden;
 	}
 
-	.project-icon.has-image { background: white; overflow: hidden; }
-	.project-icon img { width: 100%; height: 100%; object-fit: cover; }
+	.featured-art img { width: 64%; height: 64%; object-fit: contain; filter: drop-shadow(0 0.25rem 0.45rem hsla(0, 0%, 0%, 0.16)); }
 
-	.status {
-		padding: 0.24rem 0.48rem;
-		border-radius: 999px;
-		background: hsla(145, 55%, 45%, 0.14);
-		color: #23804b;
-		font-size: 0.62rem;
-		font-weight: 500;
-	}
-
-	.status.abandoned { background: hsla(30, 75%, 50%, 0.14); color: #a45b23; }
-
-	.category {
-		margin: 0.75rem 0 0.2rem;
-		font-size: 0.66rem;
-		font-weight: 500;
-		opacity: 0.55;
-	}
-
-	.project-card h3 { margin: 0; font-size: 0.94rem; font-weight: 600; letter-spacing: -0.02em; }
-
-	.description {
-		min-height: 2.5rem;
-		margin: 0.35rem 0 0.65rem;
-		font-size: 0.72rem;
-		line-height: 1.45;
-		opacity: 0.7;
-	}
-
-	.card-links { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-
-	.card-links a {
-		min-height: 1.8rem;
-		padding: 0.3rem 0.55rem;
+	.primary-button {
+		min-width: 3.8rem;
+		min-height: 1.7rem;
+		margin-top: 0.75rem;
+		padding: 0.25rem 0.68rem;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
-		border: 1px solid hsla(var(--system-color-grey-900-hsl), 0.1);
-		border-radius: 0.42rem;
-		background: hsla(var(--system-color-dark-hsl), 0.06);
-		color: inherit;
-		font-family: var(--system-font-family);
-		font-size: 0.65rem;
-		font-weight: 500;
+		justify-content: center;
+		gap: 0.42rem;
+		border: 1px solid hsla(var(--system-color-primary-hsl), 0.18);
+		border-radius: 999px;
+		background: var(--system-color-primary);
+		color: var(--system-color-primary-contrast);
+		font: 600 0.7rem var(--system-font-family);
 		text-decoration: none;
 		cursor: var(--system-cursor-pointer), pointer;
-		transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+		transition: filter 120ms ease, transform 120ms ease;
 	}
 
-	.card-links a:hover {
-		border-color: hsla(var(--system-color-primary-hsl), 0.3);
+	.primary-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+	.project-section { margin-top: 1.18rem; }
+	.section-heading { margin: 0 0 0.35rem; display: flex; align-items: end; justify-content: space-between; }
+	.section-heading h2 { margin: 0; font-size: 1.07rem; font-weight: 650; letter-spacing: -0.02em; }
+	.section-heading p { margin: 0.16rem 0 0; font-size: 0.68rem; opacity: 0.52; }
+
+	.project-list { display: grid; }
+
+	.project-row {
+		min-height: 5.35rem;
+		padding: 0.7rem 0.1rem;
+		display: grid;
+		grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.82rem;
+		border-bottom: 1px solid hsla(var(--system-color-grey-900-hsl), 0.1);
+	}
+
+	.project-icon {
+		width: 3rem;
+		height: 3rem;
+		display: grid;
+		place-items: center;
+		border: 1px solid hsla(var(--system-color-grey-900-hsl), 0.1);
+		border-radius: 0.72rem;
+		background: linear-gradient(145deg, var(--system-color-primary), hsla(var(--system-color-primary-hsl), 0.72));
+		color: var(--system-color-primary-contrast);
+		font-size: 1.18rem;
+		font-weight: 600;
+		box-shadow: 0 0.16rem 0.4rem hsla(0, 0%, 0%, 0.14);
+		overflow: hidden;
+	}
+
+	.project-icon.has-image { background: var(--system-color-light); }
+	.project-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+	.project-info { min-width: 0; }
+	.project-info h3 { margin: 0; font-size: 0.84rem; font-weight: 600; letter-spacing: -0.01em; }
+	.category { margin: 0.1rem 0 0; font-size: 0.66rem; opacity: 0.58; }
+	.description { margin: 0.2rem 0 0; font-size: 0.68rem; line-height: 1.35; opacity: 0.68; }
+
+	.row-actions { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 0.35rem; }
+
+	.action-link {
+		min-width: 3.2rem;
+		min-height: 1.55rem;
+		padding: 0.22rem 0.58rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border: 1px solid hsla(var(--system-color-primary-hsl), 0.16);
+		border-radius: 999px;
 		background: hsla(var(--system-color-primary-hsl), 0.1);
 		color: var(--system-color-primary);
+		font: 600 0.66rem var(--system-font-family);
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: var(--system-cursor-pointer), pointer;
+		transition: background-color 120ms ease, transform 120ms ease;
 	}
 
-	@media (max-width: 620px) {
-		.store-content { padding: 0.75rem; }
-		.featured { min-height: 9.5rem; padding: 1rem; }
-		.featured-art { width: 5.3rem; height: 5.3rem; border-radius: 1.1rem; }
-		.project-grid { grid-template-columns: 1fr; }
+	.action-link:hover { background: hsla(var(--system-color-primary-hsl), 0.18); transform: translateY(-1px); }
+	.status { margin-right: 0.15rem; color: #43a66c; font-size: 0.62rem; font-weight: 550; white-space: nowrap; }
+	.status.abandoned { color: hsla(var(--system-color-light-contrast-hsl), 0.53); }
+
+	.empty-state { margin: 1rem 0; padding: 1.1rem; border-radius: 0.65rem; background: hsla(var(--system-color-dark-hsl), 0.04); text-align: center; opacity: 0.64; }
+
+	@media (max-width: 740px) {
+		.store { --sidebar-width: 9.2rem; }
+		.sidebar { padding-inline: 0.45rem; }
+		.toolbar { padding-inline: 0.85rem; }
+		.scroll-area { padding: 0.85rem; }
+		.project-row { grid-template-columns: 2.8rem minmax(0, 1fr); gap: 0.65rem; }
+		.project-icon { width: 2.6rem; height: 2.6rem; }
+		.row-actions { grid-column: 2; justify-content: start; }
+	}
+
+	@media (max-width: 520px) {
+		.store { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+		.sidebar { padding: 0.4rem 0.5rem; border-right: 0; border-bottom: 1px solid hsla(var(--system-color-grey-900-hsl), 0.09); }
+		.sidebar-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; }
+		.sidebar-heading, .sidebar-footer { display: none; }
+		.nav-item { justify-content: center; padding-inline: 0.25rem; font-size: 0.67rem; }
+		.nav-symbol { display: none; }
+		.featured { min-height: 8.8rem; padding: 0.85rem; }
+		.featured-art { width: 4.4rem; height: 4.4rem; border-radius: 1rem; }
+		.featured h2 { font-size: 1.4rem; }
+		.description { max-width: 100%; }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
