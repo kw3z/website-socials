@@ -1,4 +1,5 @@
 <script lang="ts">
+	import archLinuxLogo from '🍎/assets/images/arch-linux.svg?url';
 	import AppStoreIcon from './AppStoreIcon.svelte';
 	type ProjectLink = { label: string; href: string };
 	type Project = {
@@ -50,7 +51,7 @@
 			category: 'Linux',
 			description: 'My Hyprland desktop configuration for Arch Linux.',
 			status: 'Live',
-			image: '/macos-desktop/projects/arch-linux.svg',
+			image: archLinuxLogo,
 			links: [{ label: 'Source', href: 'https://github.com/kw3z/hyprland-dots' }],
 		},
 		{
