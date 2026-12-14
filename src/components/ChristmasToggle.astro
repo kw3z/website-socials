@@ -1,0 +1,22 @@
+---
+import snowflake from '../assets/icons/holiday/snowflake.svg?raw';
+---
+<button class="christmas-toggle" type="button" data-christmas-toggle data-tooltip="Christmas decorations" aria-pressed="false" aria-label="Turn Christmas decorations on" title="Christmas decorations">
+  <span aria-hidden="true" set:html={snowflake}></span>
+</button>
+
+<style>
+  .christmas-toggle {
+    position:relative; display:grid; place-items:center; width:38px; height:38px; border-radius:var(--radius-pill);
+    color:var(--text-muted); background:var(--surface); box-shadow:var(--elev-1),0 0 0 1px var(--border);
+    transition:transform var(--dur-fast) var(--ease-out),background var(--dur-fast),color var(--dur-fast),box-shadow var(--dur-fast);
+  }
+  .christmas-toggle :global(svg) { display:block; width:18px; height:18px; }
+  .christmas-toggle:hover { transform:translateY(-1px); color:var(--text); }
+  .christmas-toggle[aria-pressed='true'] { color:var(--on-accent); background:var(--accent); box-shadow:0 0 0 1px var(--accent),0 0 18px color-mix(in srgb,var(--accent) 34%,transparent); }
+  .christmas-toggle::after { content:attr(data-tooltip); position:absolute; z-index:20; top:calc(100% + 10px); inset-inline-end:0; width:max-content; padding:6px 9px; border:1px solid var(--border); border-radius:8px; color:var(--text); background:var(--surface); box-shadow:var(--elev-2); font:500 11px/1.2 var(--font-ui); white-space:nowrap; pointer-events:none; opacity:0; transform:translateY(-3px); transition:opacity var(--dur-fast),transform var(--dur-fast); }
+  .christmas-toggle:hover::after,.christmas-toggle:focus-visible::after { opacity:1; transform:translateY(0); }
+  .christmas-toggle:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
+  @media(max-width:420px) { .christmas-toggle::after { top:auto; bottom:calc(100% + 8px); } }
+  @media(prefers-reduced-motion:reduce) { .christmas-toggle,.christmas-toggle::after { transition:none; } }
+</style>

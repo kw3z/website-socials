@@ -1,11 +1,16 @@
 ---
-import Icon from './Icon.astro';
+import sunIcon from '../assets/icons/os/sun.svg?raw';
+import moonIcon from '../assets/icons/os/moon.svg?raw';
+import terminalIcon from '../assets/icons/os/terminal.svg?raw';
+import pixelIcon from '../assets/icons/interests/pixel-art.svg?raw';
+import desktopIcon from '../assets/icons/os/app-windows.svg?raw';
 ---
 <div class="toggle" role="group" aria-label="Site theme">
-  <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light theme"><Icon name="sun" size={16} /></button>
-  <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark theme"><Icon name="moon" size={16} /></button>
-  <button type="button" data-theme-choice="terminal" aria-pressed="false" aria-label="Terminal mode"><Icon name="terminal" size={16} /></button>
-  <button type="button" data-theme-choice="pixel" aria-pressed="false" aria-label="Pixelified mode"><Icon name="pixel" size={16} /></button>
+  <button type="button" data-theme-choice="light" data-tooltip="Light theme" title="Light theme" aria-pressed="false" aria-label="Light theme"><span aria-hidden="true" set:html={sunIcon}></span></button>
+  <button type="button" data-theme-choice="dark" data-tooltip="Dark theme" title="Dark theme" aria-pressed="false" aria-label="Dark theme"><span aria-hidden="true" set:html={moonIcon}></span></button>
+  <button type="button" data-theme-choice="terminal" data-tooltip="Terminal mode" title="Terminal mode" aria-pressed="false" aria-label="Terminal mode"><span aria-hidden="true" set:html={terminalIcon}></span></button>
+  <button type="button" data-theme-choice="pixel" data-tooltip="Pixel mode" title="Pixel mode" aria-pressed="false" aria-label="Pixel mode"><span aria-hidden="true" set:html={pixelIcon}></span></button>
+  <button type="button" data-theme-choice="os" data-tooltip="Desktop mode" title="Desktop mode" aria-pressed="false" aria-label="Desktop mode"><span aria-hidden="true" set:html={desktopIcon}></span></button>
 </div>
 
 <style>
@@ -14,9 +19,14 @@ import Icon from './Icon.astro';
     background: var(--surface); box-shadow: var(--elev-1), 0 0 0 1px var(--border);
   }
   button {
-    display: grid; place-items: center; width: 36px; height: 32px; border-radius: var(--radius-pill);
-    color: var(--text-muted);
+    position:relative; display:grid; place-items:center; width:36px; height:32px; border-radius:var(--radius-pill);
+    color:var(--text-muted);
   }
+  button :global(svg) { display:block; width:16px; height:16px; }
   button:hover { color: var(--text); }
   button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+  button::after { content:attr(data-tooltip); position:absolute; z-index:20; inset-inline-start:50%; top:calc(100% + 10px); width:max-content; max-width:180px; padding:6px 9px; border:1px solid var(--border); border-radius:8px; color:var(--text); background:var(--surface); box-shadow:var(--elev-2); font:500 11px/1.2 var(--font-ui); white-space:nowrap; pointer-events:none; opacity:0; transform:translate(-50%,-3px); transition:opacity var(--dur-fast),transform var(--dur-fast); }
+  button:hover::after,button:focus-visible::after { opacity:1; transform:translate(-50%,0); }
+  @media (max-width:420px) { button::after { top:auto; bottom:calc(100% + 8px); } }
+  @media (prefers-reduced-motion:reduce) { button::after { transition:none; } }
 </style>

@@ -1,0 +1,24 @@
+---
+import monitorIcon from '../assets/icons/os/monitor.svg?raw';
+import dashboardIcon from '../assets/icons/os/layout-dashboard.svg?raw';
+import windowIcon from '../assets/icons/os/app-window.svg?raw';
+import musicIcon from '../assets/icons/interests/music.svg?raw';
+---
+<nav class="desktop-dock" aria-label="Desktop shortcuts">
+  <a href="#main" data-tooltip="Profile" aria-label="Profile"><span set:html={monitorIcon}></span></a>
+  <a href="#presence-h" data-tooltip="Live status" aria-label="Live status"><span set:html={dashboardIcon}></span></a>
+  <a href="#made-h" data-tooltip="Projects" aria-label="Projects"><span set:html={windowIcon}></span></a>
+  <a href="#bad-apple-heading" data-tooltip="Bad Apple player" aria-label="Bad Apple player"><span set:html={musicIcon}></span></a>
+</nav>
+
+<style>
+  .desktop-dock { display:none; }
+  :global(:root[data-mode='os']) .desktop-dock { position:fixed; z-index:850; left:50%; bottom:106px; display:flex; align-items:center; gap:7px; padding:8px; transform:translateX(-50%); border:1px solid color-mix(in srgb,var(--accent) 28%,var(--border)); border-radius:20px; color:var(--text); background:color-mix(in srgb,var(--surface) 82%,transparent); box-shadow:0 14px 48px rgb(0 0 0 / .32),inset 0 1px rgb(255 255 255 / .1); backdrop-filter:blur(24px) saturate(150%); }
+  .desktop-dock a { position:relative; display:grid; place-items:center; width:42px; height:42px; border-radius:13px; color:var(--text-muted); background:color-mix(in srgb,var(--text) 4%,transparent); transition:transform var(--dur-fast) var(--ease-out),color var(--dur-fast),background var(--dur-fast); }
+  .desktop-dock a:hover { transform:translateY(-4px); color:var(--accent); background:var(--accent-subtle); }
+  .desktop-dock a :global(svg) { width:20px; height:20px; }
+  .desktop-dock a::after { content:attr(data-tooltip); position:absolute; left:50%; bottom:calc(100% + 10px); width:max-content; padding:5px 8px; border:1px solid var(--border); border-radius:7px; color:var(--text); background:var(--surface); box-shadow:var(--elev-2); font:500 10px/1.2 var(--font-ui); pointer-events:none; opacity:0; transform:translate(-50%,3px); transition:opacity var(--dur-fast),transform var(--dur-fast); }
+  .desktop-dock a:hover::after,.desktop-dock a:focus-visible::after { opacity:1; transform:translate(-50%,0); }
+  @media(max-width:720px) { :global(:root[data-mode='os']) .desktop-dock { bottom:112px; } }
+  @media(prefers-reduced-motion:reduce) { .desktop-dock a,.desktop-dock a::after { transition:none; } }
+</style>

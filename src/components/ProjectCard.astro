@@ -5,10 +5,11 @@ import Icon from './Icon.astro';
 import type { Project } from '../data/schema';
 import tmtbl from '../assets/images/projects/tmtbl.png';
 import orbit from '../assets/images/projects/orbit.png';
+import poUta from '../assets/images/projects/po-uta.svg?url';
 
 interface Props { project: Project; }
 const { project: p } = Astro.props;
-const logos: Record<string, ImageMetadata> = { tmtbl, orbit };
+const logos: Record<string, ImageMetadata | string> = { tmtbl, orbit, 'po-uta': poUta };
 const logo = p.logo ? logos[p.logo] : undefined;
 const domain = (u: string) => new URL(u).host.replace(/^www\./, '') + new URL(u).pathname.replace(/\/$/, '');
 
@@ -17,7 +18,9 @@ const single = p.links.length === 1 ? p.links[0]! : null;
 ---
 <article class={`card lift ${p.variant}`}>
   <header class="head">
-    {logo && <Image class="logo" src={logo} alt="" width={40} height={40} loading="lazy" />}
+    {typeof logo === 'string'
+      ? <img class="logo" src={logo} alt="" width="40" height="40" loading="lazy" />
+      : logo && <Image class="logo" src={logo} alt="" width={40} height={40} loading="lazy" />}
     <div class="titles">
       <h3>{single ? <a class="stretch" href={single.href} target="_blank" rel="noopener noreferrer">{p.title}<span class="visually-hidden"> (opens in new tab)</span></a> : p.title}</h3>
       <div class="tags">
@@ -25,7 +28,7 @@ const single = p.links.length === 1 ? p.links[0]! : null;
         {p.tags.map((t) => <span class="tag">{t}</span>)}
       </div>
     </div>
-    {p.status === 'soon' && <span class="stamp">Soon</span>}
+    {p.status !== 'live' && <span class={`stamp ${p.status}`}>{p.status === 'soon' ? 'Soon' : 'Abandoned'}</span>}
   </header>
 
   <p class="desc">{p.description}</p>
@@ -78,6 +81,7 @@ const single = p.links.length === 1 ? p.links[0]! : null;
     font: 600 .75rem/1.2 var(--font-ui); letter-spacing: .08em; text-transform: uppercase;
     color: var(--status-soon); border: 1.5px solid currentColor; border-radius: var(--radius-xs); padding: 3px var(--space-2);
   }
+  .stamp.abandoned { color: var(--text-muted); }
   @media (min-width: 720px) {
     .lead .foot { padding-top: var(--space-4); border-top: 1px solid var(--border); }
   }

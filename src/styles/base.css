@@ -33,6 +33,45 @@ body {
   overflow-x: hidden;
 }
 
+.rift-intro {
+  --dither-opacity: .74;
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  background: var(--bg);
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.rift-intro.is-running {
+  background: transparent;
+}
+
+.rift-intro canvas {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.rift-intro::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--dither-opacity);
+  background-image: url('/dither.svg');
+  background-size: 2px 2px;
+  mix-blend-mode: screen;
+}
+
 /* ================= ANIMATED BACKGROUND ================= */
 .bg {
   position: fixed;
@@ -45,6 +84,30 @@ body {
 .bg span {
   position: absolute;
   will-change: transform;
+}
+
+.bg .flake {
+  z-index: 1;
+  top: -10vh;
+  color: color-mix(in srgb, var(--text) 72%, var(--accent));
+  font: 400 16px/1 Georgia, serif;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 36%, transparent);
+}
+.bg .flake-1 { left: 7%; font-size: 15px; animation-duration: 19s; animation-delay: -12s; }
+.bg .flake-2 { left: 19%; font-size: 11px; animation-duration: 24s; animation-delay: -4s; }
+.bg .flake-3 { left: 34%; font-size: 18px; animation-duration: 21s; animation-delay: -17s; }
+.bg .flake-4 { left: 48%; font-size: 12px; animation-duration: 26s; animation-delay: -8s; }
+.bg .flake-5 { left: 63%; font-size: 16px; animation-duration: 22s; animation-delay: -19s; }
+.bg .flake-6 { left: 76%; font-size: 10px; animation-duration: 25s; animation-delay: -11s; }
+.bg .flake-7 { left: 88%; font-size: 17px; animation-duration: 20s; animation-delay: -6s; }
+.bg .flake-8 { left: 96%; font-size: 12px; animation-duration: 27s; animation-delay: -21s; }
+:root[data-season='christmas'] .bg .flake { opacity: .44; animation-name: snowflake-fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+
+@keyframes snowflake-fall {
+  from { transform: translate3d(0, -10vh, 0) rotate(0); }
+  to { transform: translate3d(4vw, 115vh, 0) rotate(300deg); }
 }
 
 /* Three drifting colour orbs */
@@ -238,6 +301,11 @@ svg {
   gap: var(--space-14);
 }
 
+.bottom-scroll-space {
+  height: 220px;
+  flex: none;
+}
+
 @media (min-width: 720px) {
   .page {
     width: min(100% - 5rem, 44rem);
@@ -370,11 +438,6 @@ svg {
   }
 }
 
-.card:hover .tile,
-.main:hover .tile {
-  animation: tile-pop 420ms var(--ease-out);
-}
-
 #avatar {
   transition: transform 300ms var(--ease-out);
 }
@@ -454,3 +517,150 @@ svg {
 :root[data-mode='pixel'] .bg .o3 { filter: none; opacity: .4; }
 :root[data-mode='pixel'] .bg .grid { animation: none; opacity: .7; }
 :root[data-mode='pixel'] .banner::after { opacity: .45; }
+
+/* Christmas decorations layer over the active theme without replacing its tokens. */
+:root[data-season='christmas'] .bg::after {
+  content: '';
+  position: absolute;
+  inset: -220px 0 0;
+  pointer-events: none;
+  opacity: .38;
+  background-image:
+    radial-gradient(2px 2px at 24px 34px, color-mix(in srgb, var(--accent) 46%, var(--text)) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 116px 102px, color-mix(in srgb, var(--text) 55%, transparent) 98%, transparent),
+    radial-gradient(2px 2px at 72px 174px, color-mix(in srgb, var(--accent) 38%, var(--text)) 98%, transparent);
+  background-size: 180px 220px, 240px 300px, 310px 360px;
+  animation: christmas-snow 30s linear infinite;
+}
+
+:root[data-season='christmas'] .header .banner::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: -1px;
+  inset-inline: -2px;
+  height: 28px;
+  pointer-events: none;
+  background:linear-gradient(180deg,#fff 0%,#f7fcff 37%,#d9e5ed 100%);
+  clip-path:polygon(0 24%,2% 19%,4% 23%,6% 8%,9% 14%,12% 2%,15% 13%,18% 8%,21% 16%,24% 4%,27% 14%,30% 7%,33% 18%,37% 5%,40% 14%,43% 9%,46% 17%,49% 4%,52% 14%,55% 7%,58% 17%,61% 4%,64% 13%,67% 8%,70% 17%,73% 5%,76% 13%,79% 7%,82% 17%,85% 3%,88% 13%,91% 6%,94% 16%,97% 8%,100% 19%,100% 58%,98% 61%,97% 98%,95.5% 63%,91% 61%,89% 72%,87.5% 100%,86% 64%,82% 61%,78% 66%,76% 90%,74.5% 63%,68% 61%,63% 68%,61% 96%,59.5% 64%,55% 60%,50% 64%,48% 78%,46.5% 61%,40% 62%,35% 68%,33% 95%,31.5% 64%,25% 61%,20% 65%,18% 85%,16.5% 61%,10% 62%,6% 67%,4% 92%,2.5% 60%,0 58%);
+  filter:drop-shadow(0 4px 5px rgb(14 31 48 / .2));
+  opacity:.97;
+}
+
+:root[data-season='christmas'] .card,
+:root[data-season='christmas'] .presence,
+:root[data-season='christmas'] .bad-apple,
+:root[data-season='christmas'] .tree-panel,
+:root[data-season='christmas'] .window-titlebar { position:relative; }
+:root[data-season='christmas'] .card::before,
+:root[data-season='christmas'] .presence::before,
+:root[data-season='christmas'] .bad-apple::before,
+:root[data-season='christmas'] .tree-panel::before,
+:root[data-season='christmas'] .window-titlebar::before {
+  content:'';position:absolute;z-index:5;top:-2px;left:2px;right:2px;height:17px;pointer-events:none;
+  background:linear-gradient(180deg,#fff 0%,#f7fcff 42%,#d7e4ee 100%);
+  clip-path:polygon(0 20%,4% 13%,8% 18%,12% 4%,16% 13%,20% 7%,24% 19%,28% 4%,32% 13%,36% 8%,40% 18%,44% 4%,48% 13%,52% 7%,56% 18%,60% 4%,64% 13%,68% 8%,72% 18%,76% 4%,80% 13%,84% 7%,88% 18%,92% 4%,96% 13%,100% 20%,100% 58%,96% 62%,94% 100%,92% 62%,84% 60%,82% 72%,80% 61%,72% 61%,68% 67%,66% 96%,64% 61%,56% 61%,52% 68%,50% 100%,48% 62%,40% 61%,36% 68%,34% 94%,32% 62%,24% 61%,20% 68%,18% 95%,16% 62%,8% 61%,4% 68%,2% 94%,0 59%);
+  filter:drop-shadow(0 3px 4px rgb(17 36 52 / .2));
+}
+:root[data-season='christmas'] .card::before { left:8px;right:8px;height:14px; }
+:root[data-season='christmas'] .bad-apple::before,:root[data-season='christmas'] .tree-panel::before { height:20px; }
+:root[data-season='christmas'] .window-titlebar::before { height:10px;opacity:.92; }
+
+@keyframes christmas-snow {
+  to { transform: translate3d(12px, 220px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-season='christmas'] .bg::after { animation: none; }
+  :root[data-season='christmas'] .bg .flake { animation: none; opacity: .32; }
+  .bg .flake-1 { top: 18%; }
+  .bg .flake-2 { top: 35%; }
+  .bg .flake-3 { top: 52%; }
+  .bg .flake-4 { top: 68%; }
+  .bg .flake-5 { top: 25%; }
+  .bg .flake-6 { top: 43%; }
+  .bg .flake-7 { top: 61%; }
+  .bg .flake-8 { top: 80%; }
+}
+
+/* Hyprland-inspired desktop mode: the page becomes a calm, two-window workspace. */
+:root[data-mode='os'] body {
+  height:auto;
+  min-height:100dvh;
+  overflow-x:hidden;
+  overflow-y:auto;
+  background-image:radial-gradient(ellipse at 20% 4%,rgb(104 153 255 / .13),transparent 40%),radial-gradient(ellipse at 86% 78%,rgb(133 107 255 / .12),transparent 42%);
+}
+:root[data-mode='os'] .page {
+  width:min(100% - 64px,1480px);
+  height:auto;
+  max-height:none;
+  min-height:100dvh;
+  padding:28px 0 190px;
+  grid-template-columns:minmax(280px,.82fr) minmax(0,1.7fr);
+  align-items:start;
+  gap:20px;
+}
+:root[data-mode='os'] .page>.sidebar,
+:root[data-mode='os'] .page>.content {
+  position:relative;
+  height:auto;
+  min-height:calc(100dvh - 56px);
+  overflow:visible;
+  overscroll-behavior:initial;
+  padding:14px;
+  border:1px solid color-mix(in srgb,var(--accent) 21%,var(--border));
+  border-radius:24px;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--surface) 88%,#56659a 12%),color-mix(in srgb,var(--surface) 94%,transparent));
+  box-shadow:0 24px 70px rgb(0 0 0 / .28),inset 0 1px rgb(255 255 255 / .08);
+  backdrop-filter:blur(24px) saturate(145%);
+}
+:root[data-mode='os'] .page>.sidebar { gap:14px; }
+:root[data-mode='os'] .page>.content { gap:var(--space-14); }
+:root[data-mode='os'] .page>.sidebar>.header .plate { box-shadow:inset 0 1px rgb(255 255 255 / .06),0 14px 32px rgb(0 0 0 / .15); }
+:root[data-mode='os'] .window-titlebar {
+  position:relative;
+  z-index:6;
+  display:flex;
+  align-items:center;
+  min-height:38px;
+  gap:9px;
+  margin:0 0 14px;
+  padding:0 8px;
+  border:1px solid color-mix(in srgb,var(--accent) 18%,var(--border));
+  border-radius:13px;
+  color:var(--text-muted);
+  background:color-mix(in srgb,var(--surface-sunken) 76%,transparent);
+  font:500 11px/1 var(--font-mono);
+  letter-spacing:.025em;
+}
+:root[data-mode='os'] .window-app-icon { display:grid;place-items:center;width:22px;height:22px;color:var(--accent); }
+:root[data-mode='os'] .window-app-icon svg { width:17px;height:17px; }
+:root[data-mode='os'] .window-title { overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
+:root[data-mode='os'] .window-status { display:flex;align-items:center;gap:6px;margin-inline-start:auto;color:var(--status-online);font-size:9px; }
+:root[data-mode='os'] .window-status i { width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor; }
+:root[data-mode='os'] .window-controls { display:flex;gap:4px;margin-inline-start:7px; }
+:root[data-mode='os'] .window-control { display:grid;place-items:center;width:21px;height:21px;border:1px solid color-mix(in srgb,var(--border) 75%,transparent);border-radius:7px;color:var(--text-muted);background:color-mix(in srgb,var(--text) 4%,transparent); }
+:root[data-mode='os'] .window-control svg { width:12px;height:12px; }
+:root[data-mode='os'] .window-control.close { color:#ff9cb4;background:rgb(255 115 151 / .08); }
+:root[data-mode='os'] .card { border-color:color-mix(in srgb,var(--accent) 13%,var(--border));box-shadow:0 8px 24px rgb(0 0 0 / .14); }
+:root[data-mode='os'] .card:hover { border-color:color-mix(in srgb,var(--accent) 48%,var(--border));box-shadow:0 12px 30px rgb(0 0 0 / .22),0 0 0 1px color-mix(in srgb,var(--accent) 15%,transparent); }
+:root[data-mode='os'] .bottom-scroll-space { height:190px; }
+:root[data-mode='os'] #onrepeat { border-color:color-mix(in srgb,var(--accent) 28%,var(--border));box-shadow:0 18px 56px rgb(0 0 0 / .45),inset 0 1px rgb(255 255 255 / .1); }
+:root[data-mode='os'] .bad-apple { border-color:color-mix(in srgb,var(--accent) 20%,var(--border)); }
+
+@media(max-width:1023px) {
+  :root[data-mode='os'] .page { width:min(100% - 32px,820px);min-height:0;padding:20px 0 190px;grid-template-columns:1fr;gap:22px; }
+  :root[data-mode='os'] .page>.sidebar,:root[data-mode='os'] .page>.content { min-height:0; }
+}
+@media(max-width:520px) {
+  :root[data-mode='os'] .page { width:calc(100% - 20px);padding-top:12px; }
+  :root[data-mode='os'] .page>.sidebar,:root[data-mode='os'] .page>.content { padding:9px;border-radius:18px; }
+  :root[data-mode='os'] .window-titlebar { min-height:34px;padding-inline:6px; }
+  :root[data-mode='os'] .window-controls { gap:2px;margin-inline-start:3px; }
+  :root[data-mode='os'] .window-control { width:18px;height:18px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  :root[data-season='christmas'] .card::before,:root[data-season='christmas'] .presence::before,:root[data-season='christmas'] .bad-apple::before,:root[data-season='christmas'] .tree-panel::before,:root[data-season='christmas'] .window-titlebar::before { filter:none; }
+}

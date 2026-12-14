@@ -1,20 +1,20 @@
 export {};
 
-type Choice = 'light' | 'dark' | 'terminal' | 'pixel';
+type Choice = 'light' | 'dark' | 'terminal' | 'pixel' | 'os';
 const root = document.documentElement;
 const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]');
 
 function current(): Choice {
   try {
     const v = localStorage.getItem('quesz.theme');
-    if (v === 'light' || v === 'dark' || v === 'terminal' || v === 'pixel') return v;
+    if (v === 'light' || v === 'dark' || v === 'terminal' || v === 'pixel' || v === 'os') return v;
   } catch { /* use the OS theme */ }
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 function apply(choice: Choice) {
   const run = () => {
-    if (choice === 'terminal' || choice === 'pixel') {
+    if (choice === 'terminal' || choice === 'pixel' || choice === 'os') {
       root.dataset.mode = choice;
     } else {
       delete root.dataset.mode;

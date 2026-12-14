@@ -38,13 +38,14 @@ export function initBadApple() {
   const screen = root.querySelector<HTMLElement>('.screen')!;
   const frameDisplay = root.querySelector<HTMLElement>('.frame')!;
   const play = root.querySelector<HTMLButtonElement>('.toggle')!;
-  const playGlyph = root.querySelector<HTMLElement>('.play-glyph')!;
   const status = root.querySelector<HTMLElement>('.status')!;
   const volume = root.querySelector<HTMLInputElement>('.volume-control input')!;
   const audio = root.querySelector<HTMLAudioElement>('.audio')!;
 
   let index = 0;
   let playing = false;
+  let starting = false;
+  let playRequest = 0;
   let frameStart = 0;
   let animation = 0;
   const chunks = new Map<number, BadAppleFrame[]>();
@@ -59,11 +60,10 @@ export function initBadApple() {
   function setPlaying(value: boolean) {
     playing = value;
     root!.classList.toggle('playing', value);
-    playGlyph.textContent = value ? 'Ⅱ' : '▶';
     play.setAttribute('aria-label', value ? 'Pause Bad Apple' : 'Play Bad Apple');
     if (value) setStatus('Playing · 24 fps ASCII video');
     else if (meta && index >= meta.frameCount - 1) setStatus('Video ended · press play to restart');
-    else if (meta) setStatus('Paused · press play to continue');
+    else if (meta) setStatus('Paused');
   }
 
   function drawFrame(frameIndex: number) {
@@ -99,14 +99,15 @@ export function initBadApple() {
   }
 
   function pauseForVisibility() {
-    if (!playing) return;
+    if (!playing && !starting) return;
+    playRequest++;
+    starting = false;
     playing = false;
     cancelAnimationFrame(animation);
     audio.pause();
     root!.classList.remove('playing');
-    playGlyph.textContent = '▶';
     play.setAttribute('aria-label', 'Play Bad Apple');
-    setStatus('Paused while off screen');
+    setStatus('Paused');
   }
 
   function tick(now: number) {
@@ -128,13 +129,17 @@ export function initBadApple() {
 
   async function toggle() {
     if (!meta) return;
-    if (playing) {
+    if (playing || starting) {
+      playRequest++;
+      starting = false;
       playing = false;
       cancelAnimationFrame(animation);
       audio.pause();
       setPlaying(false);
       return;
     }
+    const request = ++playRequest;
+    starting = true;
     window.dispatchEvent(new Event('quesz:pause-onrepeat'));
     try {
       if (index >= meta.frameCount - 1) {
@@ -145,13 +150,21 @@ export function initBadApple() {
       } else {
         await loadChunk(Math.floor(index / meta.chunkSize));
       }
+      if (request !== playRequest) return;
       const time = secondsAt(index);
       if (Math.abs(audio.currentTime - time) > .35) audio.currentTime = time;
-      setPlaying(true);
       frameStart = performance.now() - time * 1000;
       await audio.play();
+      if (request !== playRequest) {
+        if (!starting && !playing) audio.pause();
+        return;
+      }
+      starting = false;
+      setPlaying(true);
       animation = requestAnimationFrame(tick);
     } catch {
+      if (request !== playRequest) return;
+      starting = false;
       setPlaying(false);
       setStatus('Could not play the video. Check the connection and try again.');
     }
@@ -177,7 +190,11 @@ export function initBadApple() {
   }
 
   play.addEventListener('click', () => void toggle());
-  volume.addEventListener('input', () => { audio.volume = Number(volume.value); });
+  volume.style.setProperty('--volume', `${Number(volume.value) * 100}%`);
+  volume.addEventListener('input', () => {
+    audio.volume = Number(volume.value);
+    volume.style.setProperty('--volume', `${Number(volume.value) * 100}%`);
+  });
   audio.addEventListener('ended', () => setPlaying(false));
   audio.addEventListener('error', () => {
     if (!meta) return;

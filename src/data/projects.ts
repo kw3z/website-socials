@@ -2,14 +2,10 @@ import { projectSchema, type Project } from './schema';
 
 const entries: Project[] = [
   {
-    id: 'tmtbl', title: 'TMTBL', variant: 'lead', status: 'live', featured: true, logo: 'tmtbl',
-    description:
-      'A smart, all-in-one productivity app to manage daily tasks, school schedules, and homework, featuring custom notifications, progress tracking, and personalized themes.',
-    tags: ['Productivity', 'Web app'],
-    links: [
-      { label: 'Live build', href: 'https://tmtbl.vercel.app/', kind: 'live' },
-      { label: 'Repo', href: 'https://github.com/kw3z/TMTBL', kind: 'repo' },
-    ],
+    id: 'po-uta', title: 'po-uta', variant: 'lead', status: 'live', featured: true, logo: 'po-uta',
+    description: 'A mock Three.js website experiment with no practical purpose.',
+    tags: ['Three.js', 'Experiment'],
+    links: [{ label: 'Visit site', href: 'https://po-uta.vercel.app', kind: 'site' }],
   },
   {
     id: 'cursors', title: 'My Cursor Pack', variant: 'standard', status: 'live', featured: false,
@@ -24,7 +20,17 @@ const entries: Project[] = [
     links: [{ label: 'Repo', href: 'https://github.com/kw3z/hyprland-dots', kind: 'repo' }],
   },
   {
-    id: 'orbit', title: 'Orbit', variant: 'upcoming', status: 'soon', featured: false, logo: 'orbit',
+    id: 'tmtbl', title: 'TMTBL', variant: 'standard', status: 'live', featured: false, logo: 'tmtbl',
+    description:
+      'A smart, all-in-one productivity app to manage daily tasks, school schedules, and homework, featuring custom notifications, progress tracking, and personalized themes.',
+    tags: ['Productivity', 'Web app'],
+    links: [
+      { label: 'Live build', href: 'https://tmtbl.vercel.app/', kind: 'live' },
+      { label: 'Repo', href: 'https://github.com/kw3z/TMTBL', kind: 'repo' },
+    ],
+  },
+  {
+    id: 'orbit', title: 'Orbit', variant: 'upcoming', status: 'abandoned', featured: false, logo: 'orbit',
     description:
       'Syncs with your AniList, spins up what to watch next, and keeps every episode note in one calm place.',
     tags: ['AniList', 'Anime'],

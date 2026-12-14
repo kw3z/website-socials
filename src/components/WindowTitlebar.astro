@@ -1,0 +1,26 @@
+---
+import appWindow from '../assets/icons/os/app-window.svg?raw';
+import appWindows from '../assets/icons/os/app-windows.svg?raw';
+import minimizeIcon from '../assets/icons/os/minus.svg?raw';
+import maximizeIcon from '../assets/icons/os/square.svg?raw';
+import closeIcon from '../assets/icons/os/x.svg?raw';
+
+interface Props { title: string; kind: 'profile' | 'workspace'; }
+const { title, kind } = Astro.props;
+const icon = kind === 'profile' ? appWindow : appWindows;
+---
+<div class="window-titlebar" aria-hidden="true">
+  <span class="window-app-icon" set:html={icon}></span>
+  <span class="window-title">{title}</span>
+  <span class="window-status"><i></i> LIVE</span>
+  <span class="window-controls">
+    <span class="window-control" set:html={minimizeIcon}></span>
+    <span class="window-control" set:html={maximizeIcon}></span>
+    <span class="window-control close" set:html={closeIcon}></span>
+  </span>
+</div>
+
+<style>
+  .window-titlebar { display:none; }
+  :global(:root[data-mode='os']) .window-titlebar { display:flex; }
+</style>

@@ -39,7 +39,7 @@ export const projectSchema = z.object({
   title: z.string(),
   description: z.string().max(200),
   variant: z.enum(['lead', 'standard', 'upcoming']),
-  status: z.enum(['live', 'soon']),
+  status: z.enum(['live', 'soon', 'abandoned']),
   logo: z.string().optional(), // key in src/assets/images/projects/
   featured: z.boolean().default(false),
   tags: z.array(z.string()).default([]),

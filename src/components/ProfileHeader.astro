@@ -2,11 +2,31 @@
 import { Image } from 'astro:assets';
 import avatar from '../assets/images/avatar.png';
 import ThemeToggle from './ThemeToggle.astro';
+import ChristmasToggle from './ChristmasToggle.astro';
 import { profile } from '../data/profile';
 ---
 <header class="header">
-  <div class="banner" aria-hidden="true"></div>
-  <div class="toggle"><ThemeToggle /></div>
+  <div class="banner" aria-hidden="true">
+    <svg class="christmas-tree" viewBox="0 0 96 124" role="presentation">
+      <defs>
+        <linearGradient id="tree-green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#348b60"/><stop offset="1" stop-color="#14533f"/></linearGradient>
+        <linearGradient id="tree-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset="1" stop-color="#d99b38"/></linearGradient>
+      </defs>
+      <ellipse cx="48" cy="117" rx="31" ry="4" fill="#123b30" opacity=".18"/>
+      <path d="M42 94h12v20H42z" fill="#875333"/>
+      <path d="m48 15 5 9 10-2-5 9 7 7-11 1-6 10-6-10-11-1 7-7-5-9 10 2z" fill="url(#tree-gold)" stroke="#fff0bd" stroke-width="1.5" stroke-linejoin="round" class="tree-star"/>
+      <path d="m48 28-13 20h8L29 66h9L20 91h56L58 66h9L53 48h8z" fill="url(#tree-green)" stroke="#d8efcf" stroke-opacity=".48" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M39 49c9 4 12 4 19 0M31 68c11 5 23 5 34 0M23 89c15 6 35 6 50 0" fill="none" stroke="#9bca87" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+      <circle cx="42" cy="54" r="3.3" fill="#e66e62" stroke="#ffd2b8" stroke-width="1"/>
+      <circle cx="57" cy="65" r="3.5" fill="#f2c85b" stroke="#fff0bd" stroke-width="1"/>
+      <circle cx="34" cy="77" r="3.2" fill="#80c9d0" stroke="#d9fbff" stroke-width="1"/>
+      <circle cx="62" cy="83" r="3.4" fill="#e66e62" stroke="#ffd2b8" stroke-width="1"/>
+      <circle cx="48" cy="95" r="3.4" fill="#f2c85b" stroke="#fff0bd" stroke-width="1"/>
+      <path d="M21 108h23v10H21z" fill="#c85e53"/><path d="M31 108v10m-10-6h23" stroke="#ffe0a0" stroke-width="2"/>
+      <path d="M53 105h21v13H53z" fill="#4f8d69"/><path d="M62 105v13m-9-8h21" stroke="#f3d77b" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="header-tools"><ThemeToggle /><ChristmasToggle /></div>
 
   <div class="avatar-wrap">
     <Image id="avatar" class="avatar" src={avatar} alt={`${profile.name}'s profile picture`} width={112} height={112} loading="eager" fetchpriority="high" />
@@ -22,6 +42,7 @@ import { profile } from '../data/profile';
 ██║▄▄ ██║ ██║   ██║ ██╔══╝   ╚════██║  ███╔╝
 ╚██████╔╝ ╚██████╔╝ ███████╗ ███████║ ███████╗
  ╚══▀▀═╝   ╚═════╝  ╚══════╝ ╚══════╝ ╚══════╝</pre>
+    <a class="tree-cta" href="/tree/">Open the Christmas wish tree <span aria-hidden="true">↗</span></a>
   </div>
 </header>
 
@@ -32,6 +53,11 @@ import { profile } from '../data/profile';
     background-image: radial-gradient(color-mix(in srgb, var(--accent) 36%, transparent) 1px, transparent 1.5px);
     background-size: 14px 14px; position: relative; overflow: hidden;
   }
+  .christmas-tree { position:absolute; z-index:2; right:14px; bottom:0; width:66px; height:86px; opacity:0; transform:translateY(10px) scale(.9); transform-origin:bottom center; pointer-events:none; transition:opacity 280ms ease,transform 380ms cubic-bezier(.2,.8,.2,1); }
+  :global(:root[data-season='christmas']) .christmas-tree { opacity:1; transform:translateY(0) scale(1); }
+  .tree-star { transform-box:fill-box; transform-origin:center; }
+  :global(:root[data-season='christmas']) .tree-star { animation:tree-sparkle 2.6s ease-in-out infinite; }
+  @keyframes tree-sparkle { 50% { filter:brightness(1.25); transform:scale(1.08); } }
   .banner::after {
     content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     background: linear-gradient(112deg, transparent 28%, rgb(255 255 255 / .2) 48%, transparent 68%);
@@ -39,10 +65,21 @@ import { profile } from '../data/profile';
   }
   @keyframes banner-shimmer { 0%, 24% { background-position: 120% 0; } 70%, 100% { background-position: -120% 0; } }
   @media (min-width: 720px) { .banner { height: 160px; } }
-  .toggle { position: absolute; top: var(--space-3); inset-inline-end: var(--space-3); z-index: 3; }
+  .header-tools { position:absolute; top:var(--space-3); inset-inline-end:var(--space-3); z-index:4; display:flex; flex-wrap:nowrap; align-items:center; gap:8px; width:max-content; }
+  @media (max-width: 420px) {
+    .header-tools { top:10px; inset-inline-end:10px; gap:5px; }
+    .header-tools :global([data-theme-choice]) { width:30px; height:30px; }
+    .header-tools :global(.christmas-toggle) { width:34px; height:34px; }
+    .christmas-tree { right:12px; width:52px; height:70px; }
+  }
 
   .avatar-wrap { position: relative; z-index: 2; width: 96px; height: 96px; margin: -48px 0 0 var(--space-6); }
   @media (min-width: 720px) { .avatar-wrap { width: 112px; height: 112px; margin-top: -56px; } }
+  .avatar-wrap::before,.avatar-wrap::after { position:absolute; z-index:4; opacity:0; pointer-events:none; transition:opacity 180ms ease,transform 280ms var(--ease-out); }
+  .avatar-wrap::before { content:''; top:-3px; left:7px; width:58%; height:14px; border-radius:60% 55% 35% 35%; background:linear-gradient(180deg,#fff 0%,#f5fbff 52%,#d7e4ee 100%); clip-path:polygon(0 24%,12% 12%,24% 20%,36% 4%,48% 15%,60% 8%,72% 19%,84% 3%,100% 18%,100% 60%,88% 62%,82% 100%,77% 61%,60% 62%,52% 90%,46% 60%,25% 62%,18% 96%,13% 60%,0 58%); filter:drop-shadow(0 2px 2px rgb(15 40 35 / .22)); transform:rotate(-12deg) translateY(4px); }
+  .avatar-wrap::after { content:'❄'; top:4px; right:-5px; color:#f5fbff; font:700 15px/1 Georgia,serif; text-shadow:0 1px 5px rgb(20 62 47 / .4); transform:rotate(-20deg) scale(.7); }
+  :global(:root[data-season='christmas']) .avatar-wrap::before { opacity:1; transform:rotate(-12deg) translateY(0); }
+  :global(:root[data-season='christmas']) .avatar-wrap::after { opacity:1; transform:rotate(-20deg) scale(1); }
   .avatar {
     width: 100%; height: 100%; object-fit: contain; background: var(--surface);
     border: 4px solid var(--bg); border-radius: 34%;
@@ -55,8 +92,11 @@ import { profile } from '../data/profile';
   .handle { color: var(--text-muted); }
   .bio { font-family: var(--font-display); font-style: italic; font-size: 1rem; line-height: 1.5; color: var(--text-muted); max-width: 40ch; margin-top: var(--space-2); }
   .ascii-mark { max-width: 100%; overflow-x: auto; margin: var(--space-2) 0 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background-color: var(--surface-sunken); background-image: var(--ascii-gradient); background-size: 100% 100%; background-repeat: no-repeat; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font: 500 clamp(5px, 1.1vw, 8px)/1.3 var(--font-mono); white-space: pre; }
+  .tree-cta { display:none; width:max-content; max-width:100%; align-items:center; gap:8px; margin-top:var(--space-2); padding:8px 12px; border:1px solid color-mix(in srgb,#39845d 38%,var(--border)); border-radius:var(--radius-pill); color:var(--text); background:color-mix(in srgb,#39845d 10%,var(--surface)); font:600 .75rem/1.2 var(--font-ui); }
+  .tree-cta:hover { border-color:#39845d; color:#39845d; }
+  :global(:root[data-season='christmas']) .tree-cta { display:inline-flex; }
   :global(:root[data-theme='light']) .ascii-mark { background-image: linear-gradient(90deg, #2878A5 0%, #0F6E6A 52%, #C45D42 100%); }
   :global(:root[data-theme='dark']) .ascii-mark { background-image: linear-gradient(90deg, #5ED6CC 0%, #D8C49B 52%, #F08A6E 100%); }
   :global(:root[data-mode='pixel']) .ascii-mark { background-image: linear-gradient(90deg, #91A9C2 0%, #8BCB8B 52%, #A8E84F 100%); }
-  @media (prefers-reduced-motion: reduce) { .banner::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .banner::after,.tree-star { animation: none; } .christmas-tree { transition:none; } }
 </style>

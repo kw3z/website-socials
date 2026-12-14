@@ -1,4 +1,11 @@
 import songsData from './songs.json';
+import playIcon from '../assets/icons/player/play-fill.svg?raw';
+import pauseIcon from '../assets/icons/player/pause-fill.svg?raw';
+import previousIcon from '../assets/icons/player/skip-back.svg?raw';
+import nextIcon from '../assets/icons/player/skip-forward.svg?raw';
+import musicIcon from '../assets/icons/interests/music.svg?raw';
+import lyricsIcon from '../assets/icons/player/subtitles.svg?raw';
+import closeIcon from '../assets/icons/player/x.svg?raw';
 
 interface Track {
     id: string; title: string; artist: string;
@@ -23,13 +30,12 @@ function loadYT(): Promise<void> {
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 const ICON = {
-    play: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5Z"/></svg>',
-    pause: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg>',
-    prev: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><rect x="5" y="5" width="2.4" height="14" rx="1.2"/><path d="M19 6.2v11.6a.9.9 0 0 1-1.4.75l-8.4-5.8a.9.9 0 0 1 0-1.5l8.4-5.8A.9.9 0 0 1 19 6.2Z"/></svg>',
-    next: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><rect x="16.6" y="5" width="2.4" height="14" rx="1.2"/><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.4-5.8a.9.9 0 0 0 0-1.5l-8.4-5.8A.9.9 0 0 0 5 6.2Z"/></svg>',
-    volume: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
-    lyrics: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
-    close: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 6-12 12M6 6l12 12"/></svg>',
+    play: playIcon,
+    pause: pauseIcon,
+    prev: previousIcon,
+    next: nextIcon,
+    lyrics: lyricsIcon,
+    close: closeIcon,
 };
 
 export function initOnRepeat() {
@@ -37,61 +43,73 @@ export function initOnRepeat() {
 
     const style = document.createElement('style');
     style.textContent = `
-  #onrepeat{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));height:78px;z-index:900;
-    border-radius:20px;overflow:hidden;color:var(--text);font-family:'Geist Sans',system-ui,sans-serif;
-    background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 94%,var(--text) 6%),var(--surface));
-    backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
-    border:1px solid var(--border);
-    box-shadow:var(--elev-3)}
-  #onrepeat .row{height:62px;display:flex;align-items:center;gap:10px;padding:0 12px 6px 10px}
-  #onrepeat img.cover{width:48px;height:48px;min-width:48px;max-width:none;border-radius:12px !important;object-fit:cover;flex:none;
-    background:var(--surface-sunken);box-shadow:0 3px 12px color-mix(in srgb,var(--text) 22%,transparent);display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  #onrepeat{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 28px));height:84px;z-index:900;
+    box-sizing:border-box;border-radius:21px;overflow:hidden;color:var(--text);font-family:'Geist Sans',system-ui,sans-serif;
+    background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 92%,var(--text) 8%),color-mix(in srgb,var(--surface) 97%,transparent));
+    backdrop-filter:blur(28px) saturate(155%);-webkit-backdrop-filter:blur(28px) saturate(155%);
+    border:1px solid color-mix(in srgb,var(--border) 82%,var(--text) 18%);
+    box-shadow:0 18px 60px color-mix(in srgb,#000 36%,transparent),inset 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
+  #onrepeat .row{box-sizing:border-box;height:64px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:6px 15px 10px}
+  #onrepeat::before{content:'';position:absolute;z-index:4;top:0;left:10px;right:10px;height:14px;opacity:0;pointer-events:none;background:linear-gradient(180deg,#fff 0%,#f5fbff 48%,#d7e4ee 100%);clip-path:polygon(0 20%,5% 12%,10% 18%,15% 4%,20% 14%,25% 8%,30% 18%,35% 4%,40% 13%,45% 7%,50% 18%,55% 4%,60% 13%,65% 8%,70% 18%,75% 4%,80% 14%,85% 7%,90% 18%,95% 4%,100% 17%,100% 58%,96% 62%,93% 100%,90% 60%,83% 62%,80% 78%,77% 60%,68% 62%,65% 96%,62% 60%,53% 62%,50% 78%,47% 60%,38% 62%,35% 96%,32% 60%,23% 62%,20% 82%,17% 60%,8% 62%,5% 94%,2% 60%,0 58%);filter:drop-shadow(0 2px 3px rgb(8 24 40 / .2));transition:opacity .2s ease}
+  :root[data-season='christmas'] #onrepeat::before{opacity:.92}
+  #onrepeat .track-info{display:flex;align-items:center;gap:11px;min-width:0}
+  #onrepeat .cover-frame{position:relative;width:44px;height:44px;min-width:44px;flex:none}
+  #onrepeat .cover-frame::before,#onrepeat .cover-frame::after{position:absolute;z-index:2;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+  #onrepeat .cover-frame::before{content:'';top:-2px;left:5px;width:68%;height:8px;border-radius:70% 50% 35% 35%;background:#f5fbff;box-shadow:0 2px 3px rgb(8 24 20 / .24);transform:rotate(-9deg) translateY(3px)}
+  #onrepeat .cover-frame::after{content:'❄';right:-5px;top:-5px;color:#f5fbff;font:700 11px/1 Georgia,serif;text-shadow:0 1px 5px rgb(20 62 47 / .48);transform:rotate(-15deg) scale(.7)}
+  :root[data-season='christmas'] #onrepeat .cover-frame::before{opacity:1;transform:rotate(-9deg) translateY(0)}
+  :root[data-season='christmas'] #onrepeat .cover-frame::after{opacity:1;transform:rotate(-15deg) scale(1)}
+  #onrepeat img.cover{width:100%;height:100%;min-width:0;max-width:none;border-radius:12px !important;object-fit:cover;flex:none;
+    background:var(--surface-sunken);box-shadow:0 5px 18px color-mix(in srgb,#000 28%,transparent);display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
   #onrepeat.playing .cover{transform:scale(1.025)}
   #onrepeat .meta{min-width:0;flex:1;line-height:1.25}
-  #onrepeat .title{font-family:'Geist Sans',system-ui,sans-serif;font-weight:600;font-size:13px;letter-spacing:-.01em;
+  #onrepeat .title{font-family:'Geist Sans',system-ui,sans-serif;font-weight:650;font-size:14px;letter-spacing:-.015em;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #onrepeat .sub{font-family:'Geist Sans',system-ui,sans-serif;font-weight:400;font-size:11px;letter-spacing:.01em;opacity:.68;
+  #onrepeat .sub{font-family:'Geist Sans',system-ui,sans-serif;font-weight:450;font-size:12px;letter-spacing:.005em;opacity:.68;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}
-  #onrepeat .ctl{display:flex;align-items:center;gap:2px;flex:none}
-  #onrepeat button{all:unset;box-sizing:border-box;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-    cursor:pointer;color:var(--text);opacity:.84;transition:background .18s ease,opacity .18s ease,transform .18s cubic-bezier(.2,.8,.2,1),color .18s ease}
-  #onrepeat button:hover{background:var(--accent-subtle);color:var(--accent);opacity:1;transform:scale(1.08)}
-  #onrepeat button:active{transform:scale(.88);transition-duration:70ms}
+  #onrepeat .ctl{display:flex;align-items:center;gap:3px;flex:none}
+  #onrepeat button{all:unset;box-sizing:border-box;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;
+    cursor:pointer;color:var(--text);opacity:.76;transition:background .18s ease,opacity .18s ease,transform .18s cubic-bezier(.2,.8,.2,1),color .18s ease}
+  #onrepeat button:hover{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);opacity:1;transform:translateY(-1px)}
+  #onrepeat button:active{transform:scale(.94);transition-duration:70ms}
+  #onrepeat button svg{display:block;width:17px;height:17px}
   #onrepeat button:focus-visible,#onrepeat input:focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px}
-  #onrepeat .play{position:relative;width:38px;height:38px;opacity:1;background:var(--accent-subtle)}
+  #onrepeat .play{position:relative;width:40px;height:40px;border-radius:14px;opacity:1;color:var(--surface);background:var(--accent);box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 24%,transparent)}
+  :root[data-season='christmas'] #onrepeat .play::after{content:'❄';position:absolute;top:1px;right:4px;color:#f5fbff;font:700 7px/1 Georgia,serif;pointer-events:none;text-shadow:0 1px 3px rgb(0 0 0 / .24)}
+  #onrepeat .play:hover{background:var(--accent);color:var(--text);filter:brightness(1.08)}
   #onrepeat .play-icon{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
-  #onrepeat .play-icon svg{width:18px;height:18px}
-  #onrepeat .play-icon.play-shape svg{transform:translateX(-1px)}
+  #onrepeat .play-icon svg{width:19px;height:19px}
   #onrepeat .play-icon.pause-shape{opacity:0;transform:scale(.72) rotate(-12deg)}
   #onrepeat.playing .play-icon.play-shape{opacity:0;transform:scale(.72) rotate(12deg)}
   #onrepeat.playing .play-icon.pause-shape{opacity:1;transform:scale(1) rotate(0)}
-  #onrepeat .volume{display:flex;align-items:center;gap:6px;width:92px;flex:none;color:var(--text);opacity:.82}
-  #onrepeat .volume-icon{width:18px;height:18px;flex:none}
-  #onrepeat input.volume-slider{appearance:none;width:66px;height:16px;margin:0;background:transparent;cursor:pointer;transition:filter .18s ease}
-  #onrepeat input.volume-slider:hover{filter:brightness(1.18)}
-  #onrepeat input.volume-slider:active{filter:brightness(1.3)}
+  #onrepeat .volume{display:flex;align-items:center;gap:8px;width:144px;flex:none;color:var(--text)}
+  #onrepeat .volume .lyrics-toggle{width:30px;height:30px;flex:none}
+  #onrepeat .volume .lyrics-toggle svg{width:17px;height:17px}
+  #onrepeat .volume-icon{width:20px;height:20px;display:grid;place-items:center;flex:none;color:var(--accent)}
+  #onrepeat .volume-icon svg{display:block;width:20px;height:20px}
+  #onrepeat input.volume-slider{appearance:none;width:76px;height:18px;margin:0;background:transparent;cursor:pointer}
   #onrepeat input.volume-slider::-webkit-slider-runnable-track{height:3px;border-radius:99px;background:linear-gradient(to right,var(--accent) 0 var(--volume,70%),color-mix(in srgb,var(--text) 22%,transparent) var(--volume,70%) 100%)}
   #onrepeat input.volume-slider::-moz-range-track{height:3px;border-radius:99px;background:color-mix(in srgb,var(--text) 22%,transparent)}
   #onrepeat input.volume-slider::-moz-range-progress{height:3px;border-radius:99px;background:var(--accent)}
-  #onrepeat input.volume-slider::-webkit-slider-thumb{appearance:none;width:11px;height:11px;margin-top:-4px;border:1px solid var(--border);border-radius:50%;background:var(--surface);box-shadow:0 1px 4px color-mix(in srgb,var(--text) 38%,transparent);transition:transform .16s cubic-bezier(.2,.8,.2,1)}
-  #onrepeat input.volume-slider::-moz-range-thumb{width:11px;height:11px;border:1px solid var(--border);border-radius:50%;background:var(--surface);box-shadow:0 1px 4px color-mix(in srgb,var(--text) 38%,transparent);transition:transform .16s cubic-bezier(.2,.8,.2,1)}
-  #onrepeat input.volume-slider:hover::-webkit-slider-thumb{transform:scale(1.2)}
-  #onrepeat input.volume-slider:active::-webkit-slider-thumb{transform:scale(.88)}
-  #onrepeat input.volume-slider:hover::-moz-range-thumb{transform:scale(1.2)}
-  #onrepeat input.volume-slider:active::-moz-range-thumb{transform:scale(.88)}
-  #onrepeat .seek-row{position:absolute;inset-inline:0;bottom:0;height:16px;display:flex;align-items:center;gap:8px;padding:0 12px}
-  #onrepeat .seek{position:relative;flex:1;min-width:0;height:14px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-  #onrepeat .track{position:relative;width:100%;height:2px;background:color-mix(in srgb,var(--text) 22%,transparent);transition:height .18s cubic-bezier(.2,.8,.2,1),filter .18s ease}
-  #onrepeat .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent)}
-  #onrepeat .knob{position:absolute;top:50%;width:12px;height:12px;border:1px solid var(--border);border-radius:50%;background:var(--surface);transform:translate(-50%,-50%) scale(0);
-    transition:transform .15s;box-shadow:0 1px 4px color-mix(in srgb,var(--text) 38%,transparent);left:0}
+  #onrepeat input.volume-slider::-webkit-slider-thumb{appearance:none;width:11px;height:11px;margin-top:-4px;border:1px solid var(--border);border-radius:50%;background:var(--surface);box-shadow:0 0 0 3px var(--accent-subtle);transition:transform var(--dur-fast) var(--ease-out)}
+  #onrepeat input.volume-slider::-moz-range-thumb{width:11px;height:11px;border:1px solid var(--border);border-radius:50%;background:var(--surface);box-shadow:0 0 0 3px var(--accent-subtle);transition:transform var(--dur-fast) var(--ease-out)}
+  #onrepeat input.volume-slider:hover::-webkit-slider-thumb{transform:scale(1.16)}
+  #onrepeat input.volume-slider:active::-webkit-slider-thumb{transform:scale(.9)}
+  #onrepeat input.volume-slider:hover::-moz-range-thumb{transform:scale(1.16)}
+  #onrepeat input.volume-slider:active::-moz-range-thumb{transform:scale(.9)}
+  #onrepeat .seek-row{position:absolute;inset-inline:0;bottom:3px;height:16px;display:flex;align-items:center;gap:9px;padding:0 15px}
+  #onrepeat .seek{position:relative;flex:1;min-width:0;height:16px;display:flex;align-items:center;cursor:pointer;touch-action:none;border-radius:99px}
+  #onrepeat .track{position:relative;width:100%;height:4px;border-radius:99px;background:color-mix(in srgb,var(--text) 19%,transparent);transition:height .16s ease,filter .16s ease}
+  #onrepeat .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 72%,var(--text)))}
+  #onrepeat .knob{position:absolute;z-index:1;top:50%;width:10px;height:10px;border:2px solid var(--surface);border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);
+    transition:width .16s ease,height .16s ease,box-shadow .16s ease;box-shadow:0 0 0 2px var(--accent-subtle),0 1px 4px color-mix(in srgb,#000 24%,transparent);left:0}
   #onrepeat .time{position:static;z-index:1;flex:none;font-size:10px;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none;
-    color:var(--text-muted)}
-  #onrepeat:hover .track,#onrepeat.scrub .track{height:6px;filter:brightness(1.12)}
-  #onrepeat:hover .knob,#onrepeat.scrub .knob{transform:translate(-50%,-50%) scale(1)}
-  @media (hover:none){#onrepeat .track{height:4px}#onrepeat .knob{transform:translate(-50%,-50%) scale(1)}}
+    color:var(--text-muted);font-feature-settings:'tnum'}
+  #onrepeat:hover .track,#onrepeat.scrub .track{height:6px;filter:brightness(1.06)}
+  #onrepeat:hover .knob,#onrepeat.scrub .knob{width:12px;height:12px;box-shadow:0 0 0 3px var(--accent-subtle),0 2px 6px color-mix(in srgb,#000 30%,transparent)}
+  #onrepeat .seek:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
   #onrepeat .yt-host{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none}
-  #lyrics-panel{position:fixed;z-index:899;left:50%;bottom:100px;transform:translateX(-50%) translateY(8px);width:min(430px,calc(100vw - 24px));max-height:min(65vh,560px);display:flex;flex-direction:column;
+  #lyrics-panel{position:fixed;z-index:899;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);width:min(430px,calc(100vw - 24px));max-height:min(65vh,560px);display:flex;flex-direction:column;
     color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--elev-4);backdrop-filter:blur(24px);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
   #lyrics-panel.open{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
   #lyrics-panel .ly-head{display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:1px solid var(--border)}
@@ -107,8 +125,10 @@ export function initOnRepeat() {
   .ly-sources{display:flex;gap:2px;padding:10px 12px 4px;overflow-x:auto}.ly-source:hover,.ly-source.active{background:var(--accent-subtle);color:var(--accent);opacity:1}
   .ly-body{padding:10px 20px 20px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;font:400 14px/1.9 'Geist Sans',system-ui,sans-serif;color:var(--text)}
   .ly-status{padding:16px 20px 22px;font:400 12px/1.5 'Geist Sans',system-ui,sans-serif;opacity:.62}
-  @media(max-width:430px){#onrepeat .row{gap:7px;padding-inline:8px}#onrepeat img.cover{width:44px;height:44px;min-width:44px}#onrepeat .ctl{gap:0}#onrepeat button{width:30px;height:34px}#onrepeat .volume{width:65px;gap:3px}#onrepeat input.volume-slider{width:42px}}
-  @media (prefers-reduced-motion:reduce){#onrepeat *,#lyrics-panel{transition:none!important;animation:none!important}}
+  @media(max-width:620px){#onrepeat{width:calc(100vw - 20px);height:106px;border-radius:19px}#onrepeat .row{height:92px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:42px 22px;column-gap:8px;row-gap:2px;padding:7px 12px 17px}#onrepeat .track-info{gap:9px}#onrepeat .cover-frame{width:38px;height:38px;min-width:38px}#onrepeat img.cover{border-radius:10px !important}#onrepeat .ctl{gap:1px}#onrepeat .volume{grid-column:1/-1;width:100%;gap:8px}#onrepeat .seek-row{padding-inline:12px;bottom:3px}#lyrics-panel{bottom:calc(130px + env(safe-area-inset-bottom))}}
+  @media(max-width:500px){#onrepeat input.volume-slider{width:54px}}
+  @media(max-width:390px){#onrepeat .row{column-gap:5px;padding-inline:9px}#onrepeat .track-info{gap:7px}#onrepeat .cover-frame{width:36px;height:36px;min-width:36px}#onrepeat .title{font-size:13px}#onrepeat .sub{font-size:11px}#onrepeat .ctl{gap:0}#onrepeat .ctl button{width:29px;height:30px}#onrepeat .ctl .play{width:36px;height:36px}}
+  @media (prefers-reduced-motion:reduce){#onrepeat *,#onrepeat::before,#onrepeat .cover-frame::before,#onrepeat .cover-frame::after,#lyrics-panel{transition:none!important;animation:none!important}}
   `;
     document.head.appendChild(style);
 
@@ -116,15 +136,14 @@ export function initOnRepeat() {
     root.id = 'onrepeat';
     root.innerHTML = `
     <div class="row">
-      <img class="cover" alt="" />
-      <div class="meta"><div class="title"></div><div class="sub"></div></div>
+      <div class="track-info"><span class="cover-frame"><img class="cover" alt="" /></span>
+      <div class="meta"><div class="title"></div><div class="sub"></div></div></div>
       <div class="ctl">
         <button class="prev" aria-label="Previous track">${ICON.prev}</button>
         <button class="play" aria-label="Play" aria-pressed="false"><span class="play-icon play-shape">${ICON.play}</span><span class="play-icon pause-shape">${ICON.pause}</span></button>
         <button class="next" aria-label="Next track">${ICON.next}</button>
-        <button class="lyrics-toggle" aria-label="Show lyrics" aria-expanded="false">${ICON.lyrics}</button>
       </div>
-      <label class="volume" aria-label="Volume"><span class="volume-icon">${ICON.volume}</span><input class="volume-slider" type="range" min="0" max="100" value="70" aria-label="Volume" /></label>
+      <div class="volume" role="group" aria-label="Audio controls"><button class="lyrics-toggle" aria-label="Show lyrics" aria-expanded="false">${ICON.lyrics}</button><span class="volume-icon" aria-hidden="true"></span><input class="volume-slider" type="range" min="0" max="100" value="70" aria-label="Volume" /></div>
     </div>
     <div class="seek-row">
       <span class="time l">0:00</span>
@@ -150,10 +169,15 @@ export function initOnRepeat() {
     const tl = $<HTMLElement>('.time.l'), tr = $<HTMLElement>('.time.r');
     const lyricsToggle = $<HTMLButtonElement>('.lyrics-toggle');
     const volume = $<HTMLInputElement>('.volume-slider');
+    const volumeIcon = $<HTMLElement>('.volume-icon');
     const lyTitle = panel.querySelector('.ly-title') as HTMLElement, lyArtist = panel.querySelector('.ly-artist') as HTMLElement;
     const lyStatus = panel.querySelector('.ly-status') as HTMLElement, lyBody = panel.querySelector('.ly-body') as HTMLElement;
     const sourceButtons = [...panel.querySelectorAll<HTMLButtonElement>('[data-provider]')];
     let lyricsRequest = 0;
+
+    function updateVolumeIcon() {
+        volumeIcon.innerHTML = musicIcon;
+    }
 
     function setLyricsOpen(open: boolean) {
         panel.classList.toggle('open', open);
@@ -311,6 +335,7 @@ export function initOnRepeat() {
     $('.next').addEventListener('click', () => void go(1));
     volume.addEventListener('input', () => {
         volume.style.setProperty('--volume', `${volume.value}%`);
+        updateVolumeIcon();
         if (ready) player.setVolume(Number(volume.value));
     });
     lyricsToggle.addEventListener('click', () => setLyricsOpen(!panel.classList.contains('open')));
@@ -348,6 +373,7 @@ export function initOnRepeat() {
     }, 250);
 
     volume.style.setProperty('--volume', `${volume.value}%`);
+    updateVolumeIcon();
     show();
     void ensurePlayer().catch(() => { /* The player remains available if YouTube is temporarily blocked. */ });
 }

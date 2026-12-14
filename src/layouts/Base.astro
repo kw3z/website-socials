@@ -25,6 +25,7 @@ const { title, description } = Astro.props;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="icon" href={siteIcon.src} type="image/png" />
     <link rel="apple-touch-icon" href={siteIcon.src} />
     <meta property="og:title" content={title} />
@@ -33,17 +34,111 @@ const { title, description } = Astro.props;
     <script is:inline>
       try {
         var t = localStorage.getItem('quesz.theme');
-        if (t === 'terminal' || t === 'pixel') document.documentElement.dataset.mode = t;
+        if (t === 'terminal' || t === 'pixel' || t === 'os') document.documentElement.dataset.mode = t;
         else if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        if (localStorage.getItem('quesz.christmas') === 'on') document.documentElement.dataset.season = 'christmas';
       } catch (e) {}
     </script>
   </head>
   <body>
+    <div class="rift-intro" aria-hidden="true"><canvas></canvas></div>
+    <script is:inline>
+      (() => {
+        const layer = document.querySelector('.rift-intro');
+        const canvas = layer?.querySelector('canvas');
+        if (!(layer instanceof HTMLElement) || !(canvas instanceof HTMLCanvasElement)) return;
+        const safetyTimer = setTimeout(() => layer.remove(), 5000);
+        const start = () => {
+          try {
+            const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const cellSize = innerWidth < 640 ? 4 : 5;
+            const columns = Math.ceil(innerWidth / cellSize);
+            const rows = Math.ceil(innerHeight / cellSize);
+            canvas.width = columns;
+            canvas.height = rows;
+            const context = canvas.getContext('2d', { alpha: true });
+            if (!context) { clearTimeout(safetyTimer); layer.remove(); return; }
+
+            const probe = document.createElement('span');
+            probe.style.cssText = 'position:fixed;visibility:hidden;color:var(--bg)';
+            document.body.append(probe);
+            const toRgb = () => (getComputedStyle(probe).color.match(/[\d.]+/g) || ['20', '20', '20']).slice(0, 3).map(Number);
+            const cover = toRgb();
+            probe.style.color = '#d7f000';
+            const spark = toRgb();
+            probe.remove();
+
+            const image = context.createImageData(columns, rows);
+            const noise = new Float32Array(columns * rows);
+            const blockSize = 20;
+            const blockColumns = Math.ceil(columns / blockSize);
+            const blockRows = Math.ceil(rows / blockSize);
+            const blocks = new Float32Array(blockColumns * blockRows);
+            let seed = 0x9e3779b9;
+            const random = () => {
+              seed = (seed + 0x6d2b79f5) | 0;
+              let value = seed;
+              value = Math.imul(value ^ (value >>> 15), value | 1);
+              value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+              return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+            };
+            for (let i = 0; i < noise.length; i++) noise[i] = random();
+            for (let i = 0; i < blocks.length; i++) blocks[i] = random();
+
+            const duration = reducedMotion ? 1800 : 3200;
+            const started = performance.now();
+            const draw = (now) => {
+              const progress = Math.min(1, (now - started) / duration);
+              const eased = progress * progress * (3 - 2 * progress);
+              layer.style.setProperty('--dither-opacity', String(.74 * (1 - eased)));
+              for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < columns; x++) {
+                  const index = y * columns + x;
+                  const offset = index * 4;
+                  const blockX = Math.floor(x / blockSize);
+                  const blockY = Math.floor(y / blockSize);
+                  const block = blocks[blockY * blockColumns + blockX];
+                  const threshold = block + (noise[index] - .5) * .16;
+                  const glint = block < .055 && progress < .75;
+                  const covered = glint || threshold > eased;
+                  const edge = covered && Math.abs(threshold - eased) < .07;
+                  const color = glint || edge ? spark : cover;
+                  image.data[offset] = color[0];
+                  image.data[offset + 1] = color[1];
+                  image.data[offset + 2] = color[2];
+                  image.data[offset + 3] = covered ? 255 : 0;
+                }
+              }
+              context.putImageData(image, 0, 0);
+              layer.classList.add('is-running');
+              if (progress < 1) requestAnimationFrame(draw);
+              else { clearTimeout(safetyTimer); layer.remove(); }
+            }
+            draw(started);
+            requestAnimationFrame(draw);
+          } catch {
+            clearTimeout(safetyTimer);
+            layer.remove();
+          }
+        };
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+        else requestAnimationFrame(() => requestAnimationFrame(start));
+      })();
+    </script>
     <div class="bg" aria-hidden="true">
       <span class="o1"></span>
       <span class="o2"></span>
       <span class="o3"></span>
       <span class="grid"></span>
+      <span class="flake flake-1">❄</span>
+      <span class="flake flake-2">❄</span>
+      <span class="flake flake-3">❄</span>
+      <span class="flake flake-4">❄</span>
+      <span class="flake flake-5">❄</span>
+      <span class="flake flake-6">❄</span>
+      <span class="flake flake-7">❄</span>
+      <span class="flake flake-8">❄</span>
     </div>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
