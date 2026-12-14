@@ -105,7 +105,7 @@ async function loadTree(slug: string) {
   }
 }
 
-const treeSvg = `<svg class="tree-illustration" viewBox="0 0 240 300" aria-hidden="true"><defs><linearGradient id="wish-tree-green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3b9161"/><stop offset="1" stop-color="#14533f"/></linearGradient></defs><ellipse cx="120" cy="278" rx="84" ry="12" fill="#102b23" opacity=".22"/><path d="M106 231h28v42h-28z" fill="#805034"/><path d="m120 15 48 64h-26l47 59h-34l54 68H71l54-68H91l47-59h-26z" fill="url(#wish-tree-green)" stroke="#c4dfb9" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round"/><path d="M86 202c22 10 46 12 68 0M99 144c14 7 28 8 42 0M110 83c7 4 13 4 20 0" fill="none" stroke="#a8ce8f" stroke-width="3" stroke-linecap="round" opacity=".75"/><path d="m120 2 7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#f0c969" stroke="#fff0be" stroke-width="2" stroke-linejoin="round"/><path d="M49 266h62v31H49z" fill="#c75d53"/><path d="M74 266v31m-25-20h62" stroke="#f6d98a" stroke-width="5"/><path d="M133 261h58v36h-58z" fill="#518c67"/><path d="M156 261v36m-23-22h58" stroke="#e5c36b" stroke-width="5"/></svg>`;
+const treeImage = `<img class="tree-illustration" src="https://images.unsplash.com/photo-1607670783743-4132d134b122?auto=format&amp;fit=crop&amp;crop=faces&amp;w=1000&amp;q=85" alt="A decorated evergreen Christmas tree glowing with lights and ornaments" loading="eager" decoding="async" />`;
 const ornamentsPerBranch = [2, 3, 4, 5, 6, 7, 8, 8, 8, 9];
 const positions = ornamentsPerBranch.flatMap((count, row) => {
   const branchWidth = 12 + row * 2.2;
@@ -122,7 +122,7 @@ function renderTree(data: TreeData) {
   const accepting = tree.accepting;
   root!.innerHTML = `<section class="tree-panel">
     <header class="tree-card-head"><div><span class="tree-kicker">QUESZ’S HOLIDAY GUESTBOOK</span><h2 data-tree-name></h2><p class="tree-summary" data-summary></p></div><div class="tree-actions"><button class="tree-button secondary" data-action="share">Share tree</button>${isOwner ? '<button class="tree-button quiet" data-action="owner-link">Owner link</button>' : '<button class="tree-button quiet" data-action="owner-login">Owner access</button>'}</div></header>
-    <div class="tree-stage"><div class="tree-wrap">${treeSvg}<div class="tree-ornaments" data-ornaments></div></div></div>
+    <div class="tree-stage"><div class="tree-wrap">${treeImage}<div class="tree-ornaments" data-ornaments></div></div></div>
     <div class="tree-note"><span class="snowmark" aria-hidden="true">✦</span><span data-reveal-copy></span></div>
     <div class="wish-list-head"><div><span class="tree-kicker">THE ORNAMENTS</span><h3>Little wishes on the branches</h3></div><span class="wish-count" data-count></span></div>
     <div class="wish-list" data-wish-list></div>

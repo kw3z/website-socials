@@ -6,6 +6,7 @@ import nextIcon from '../assets/icons/player/skip-forward.svg?raw';
 import musicIcon from '../assets/icons/interests/music.svg?raw';
 import lyricsIcon from '../assets/icons/player/subtitles.svg?raw';
 import closeIcon from '../assets/icons/player/x.svg?raw';
+import { randomizeSnowCaps } from './christmas-snow';
 
 interface Track {
     id: string; title: string; artist: string;
@@ -50,7 +51,7 @@ export function initOnRepeat() {
     border:1px solid color-mix(in srgb,var(--border) 82%,var(--text) 18%);
     box-shadow:0 18px 60px color-mix(in srgb,#000 36%,transparent),inset 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
   #onrepeat .row{box-sizing:border-box;height:64px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:6px 15px 10px}
-  #onrepeat::before{content:'';position:absolute;z-index:4;top:0;left:10px;right:10px;height:14px;opacity:0;pointer-events:none;background:linear-gradient(180deg,#fff 0%,#f5fbff 48%,#d7e4ee 100%);clip-path:polygon(0 20%,5% 12%,10% 18%,15% 4%,20% 14%,25% 8%,30% 18%,35% 4%,40% 13%,45% 7%,50% 18%,55% 4%,60% 13%,65% 8%,70% 18%,75% 4%,80% 14%,85% 7%,90% 18%,95% 4%,100% 17%,100% 58%,96% 62%,93% 100%,90% 60%,83% 62%,80% 78%,77% 60%,68% 62%,65% 96%,62% 60%,53% 62%,50% 78%,47% 60%,38% 62%,35% 96%,32% 60%,23% 62%,20% 82%,17% 60%,8% 62%,5% 94%,2% 60%,0 58%);filter:drop-shadow(0 2px 3px rgb(8 24 40 / .2));transition:opacity .2s ease}
+  #onrepeat::before{content:'';position:absolute;z-index:4;top:0;left:var(--snow-offset,12%);width:var(--snow-width,24%);height:var(--snow-height,7px);opacity:0;pointer-events:none;background:linear-gradient(180deg,#fff 0%,#f5fbff 48%,#d7e4ee 100%);clip-path:polygon(var(--snow-cap,0 40%,30% 12%,62% 30%,100% 38%,100% 100%,0 100%));filter:drop-shadow(0 2px 3px rgb(8 24 40 / .14));transition:opacity .2s ease}
   :root[data-season='christmas'] #onrepeat::before{opacity:.92}
   #onrepeat .track-info{display:flex;align-items:center;gap:11px;min-width:0}
   #onrepeat .cover-frame{position:relative;width:44px;height:44px;min-width:44px;flex:none}
@@ -154,6 +155,7 @@ export function initOnRepeat() {
     </div>
     <div class="yt-host"></div>`;
     document.body.appendChild(root);
+    if (document.documentElement.dataset.season === 'christmas') randomizeSnowCaps();
 
     const panel = document.createElement('section');
     panel.id = 'lyrics-panel';

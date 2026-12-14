@@ -1,0 +1,37 @@
+---
+import finderIcon from '../assets/icons/os/mac-finder.svg?raw';
+---
+<nav class="mac-menu" aria-label="Desktop menu">
+  <a class="mac-brand" href="#main" aria-label="Quesz home" set:html={finderIcon}></a>
+  <a class="mac-app" href="#main">Quesz</a>
+  <a href="#elsewhere-h">Links</a>
+  <a href="#made-h">Projects</a>
+  <a href="#bad-apple-heading">Media</a>
+  <span class="mac-menu-spacer"></span>
+  <span class="mac-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+  <time class="mac-clock" data-mac-clock></time>
+</nav>
+
+<script>
+  const clock = document.querySelector<HTMLElement>('[data-mac-clock]');
+  const updateClock = () => {
+    if (clock) clock.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date());
+  };
+  updateClock();
+  window.setInterval(updateClock, 30_000);
+</script>
+
+<style>
+  .mac-menu { display:none; }
+  :global(:root[data-mode='os']) .mac-menu { position:fixed;z-index:900;inset:0 0 auto;display:flex;align-items:center;gap:21px;height:34px;padding:0 28px;color:var(--text);background:color-mix(in srgb,var(--surface) 66%,transparent);box-shadow:0 1px color-mix(in srgb,var(--text) 10%,transparent);backdrop-filter:blur(28px) saturate(170%);font:500 12px/1 var(--font-ui); }
+  :global(:root[data-mode='os']) .mac-menu a { color:inherit;text-decoration:none;opacity:.82;transition:opacity 140ms ease; }
+  :global(:root[data-mode='os']) .mac-menu a:hover,:global(:root[data-mode='os']) .mac-menu a:focus-visible { opacity:1; }
+  :global(:root[data-mode='os']) .mac-menu .mac-brand { display:grid;place-items:center;width:20px;height:22px;color:var(--accent);opacity:1; }
+  :global(:root[data-mode='os']) .mac-brand :global(svg) { width:19px;height:19px; }
+  :global(:root[data-mode='os']) .mac-app { font-weight:700; }
+  :global(:root[data-mode='os']) .mac-menu-spacer { flex:1; }
+  :global(:root[data-mode='os']) .mac-indicator { display:flex;gap:4px;align-items:center; }
+  :global(:root[data-mode='os']) .mac-indicator i { width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.88; }
+  :global(:root[data-mode='os']) .mac-clock { min-width:118px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums; }
+  @media(max-width:520px) { :global(:root[data-mode='os']) .mac-menu { gap:12px;height:32px;padding-inline:12px;font-size:11px; } :global(:root[data-mode='os']) .mac-clock { min-width:0;font-size:10px; } :global(:root[data-mode='os']) .mac-menu>a:nth-of-type(4) { display:none; } }
+</style>
