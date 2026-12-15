@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { AppID } from '🍎/state/apps.svelte';
+	import WallpaperSelector from './WallpaperApp/WallpaperSelectorApp.svelte';
 
 	const {
 		app_id,
@@ -23,9 +24,7 @@
 		<Calculator />
 	{/await}
 {:else if app_id === 'wallpapers'}
-	{#await import('./WallpaperApp/WallpaperSelectorApp.svelte') then { default: WallpaperSelector }}
-		<WallpaperSelector />
-	{/await}
+	<WallpaperSelector />
 {:else if app_id === 'quesz'}
 	{#await import('./QueszProfile/QueszProfile.svelte') then { default: QueszProfile }}
 		<QueszProfile />

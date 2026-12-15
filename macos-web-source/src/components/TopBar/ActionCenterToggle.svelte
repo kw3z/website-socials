@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { sineIn } from 'svelte/easing';
 	import { fade } from 'svelte/transition';
-	import { click_outside, elevation, focus_outside } from '🍎/actions';
+	import { click_outside, elevation } from '🍎/actions';
 	import { fade_out } from '🍎/helpers/fade.ts';
 	import { apps } from '🍎/state/apps.svelte.ts';
 	import SwitchSvg from '../SVG/SwitchSVG.svelte';
@@ -30,8 +30,9 @@
 	}
 </script>
 
-<div class="container" use:click_outside={hide} use:focus_outside={hide}>
+<div class="container" use:click_outside={hide}>
 	<button
+		type="button"
 		style:--scale={visible ? 1 : 0}
 		aria-label="Open preferences and controls"
 		aria-expanded={visible}
