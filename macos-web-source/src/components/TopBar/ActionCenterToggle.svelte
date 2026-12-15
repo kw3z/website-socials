@@ -33,7 +33,7 @@
 <div class="container" use:click_outside={hide}>
 	<button
 		type="button"
-		style:--scale={visible ? 1 : 0}
+		class:active={visible}
 		aria-label="Open preferences and controls"
 		aria-expanded={visible}
 		aria-haspopup="true"
@@ -84,7 +84,7 @@
 
 <style>
 	.container button {
-		z-index: 161;
+		z-index: 1;
 
 		height: 100%;
 		width: max-content;
@@ -94,25 +94,9 @@
 		border-radius: 0.25rem;
 
 		position: relative;
+		transition: background-color 180ms ease;
 
-		&::before {
-			content: '';
-
-			position: absolute;
-			top: 0;
-			left: 0;
-			z-index: -1;
-
-			height: 100%;
-			width: 100%;
-
-			border-radius: inherit;
-
-			transform: scale(var(--scale));
-			transform-origin: center center;
-
-			transition: transform 100ms ease;
-
+		&.active {
 			background-color: hsla(0, 0%, 96%, 0.3);
 		}
 
@@ -129,12 +113,13 @@
 
 	.container {
 		position: relative;
+		z-index: 1;
 	}
 
 	.menu-parent {
 		/* Keep the popover above desktop windows without trapping it in a
 		   low stacking context created by the toggle wrapper. */
-		z-index: 160;
+		z-index: 2;
 		position: absolute;
 		right: 1rem;
 		margin-top: 7px;

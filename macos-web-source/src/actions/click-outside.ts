@@ -1,7 +1,7 @@
 /** Dispatch event on click outside of node */
 export function click_outside(node: HTMLElement, callback: () => void) {
 	const handleClick = (e: MouseEvent) => {
-		if (!node.contains(e.target as HTMLElement)) callback();
+		if (!e.composedPath().includes(node)) callback();
 	};
 
 	document.addEventListener('click', handleClick, true);
