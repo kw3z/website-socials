@@ -72,6 +72,7 @@
 
 					apps.open.wallpapers = true;
 					apps.active = 'wallpapers';
+					visible = false;
 				}}
 			>
 				Go to Wallpapers
@@ -82,6 +83,8 @@
 
 <style>
 	.container button {
+		z-index: 161;
+
 		height: 100%;
 		width: max-content;
 
@@ -125,11 +128,12 @@
 
 	.container {
 		position: relative;
-		z-index: 2;
 	}
 
 	.menu-parent {
-		z-index: 1;
+		/* Keep the popover above desktop windows without trapping it in a
+		   low stacking context created by the toggle wrapper. */
+		z-index: 160;
 		position: absolute;
 		right: 1rem;
 		margin-top: 7px;

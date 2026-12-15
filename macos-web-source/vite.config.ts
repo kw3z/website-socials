@@ -23,7 +23,7 @@ export default defineConfig({
 			filename: 'sw.ts',
 			includeAssets: [
 				'robots.txt',
-				'app-icons/finder/32.png',
+				'apple-logo.svg',
 				'cover-image.png',
 				'cursors/(normal|link|text|help)-select.svg',
 				'**/*.mp3',
@@ -34,6 +34,12 @@ export default defineConfig({
 				theme_color: '#ffffff',
 				description: 'Quesz’s customized macOS Web desktop simulation',
 				icons: [
+					{
+						src: 'apple-logo.svg',
+						sizes: 'any',
+						type: 'image/svg+xml',
+						purpose: 'any maskable',
+					},
 					{
 						src: 'app-icons/finder/128.png',
 						sizes: '128x128',
