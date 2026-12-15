@@ -1,8 +1,16 @@
 <script lang="ts">
 	import { preferences } from '🍎/state/preferences.svelte.ts';
+	import { apps } from '🍎/state/apps.svelte.ts';
+	import { menubar_state } from '🍎/state/menubar.svelte.ts';
 
 	const { menu }: { menu: any } = $props();
 	function handleAction(id: string) {
+		if (id === 'preferences' || id === 'system-preferences') {
+			apps.open.wallpapers = true;
+			apps.active = 'wallpapers';
+			menubar_state.active = '';
+			return;
+		}
 		if (id === 'restart') {
 			window.top?.location.reload();
 			return;

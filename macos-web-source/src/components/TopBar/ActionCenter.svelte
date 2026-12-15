@@ -17,7 +17,8 @@
 
 	let {
 		is_theme_warning_dialog_open: _is_theme_warning_dialog_open = $bindable(),
-	}: { is_theme_warning_dialog_open: boolean } = $props();
+		on_open_app,
+	}: { is_theme_warning_dialog_open: boolean; on_open_app?: () => void } = $props();
 
 	let containerEl: HTMLElement;
 
@@ -44,6 +45,7 @@
 	function openWallpapersApp() {
 		apps.open.wallpapers = true;
 		apps.active = 'wallpapers';
+		on_open_app?.();
 	}
 
 	onMount(() => containerEl?.focus());

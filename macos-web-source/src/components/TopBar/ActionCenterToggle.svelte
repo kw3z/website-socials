@@ -21,8 +21,8 @@
 		}
 	});
 
-	function show() {
-		visible = true;
+	function toggle() {
+		visible = !visible;
 	}
 
 	function hide() {
@@ -31,7 +31,13 @@
 </script>
 
 <div class="container" use:click_outside={hide} use:focus_outside={hide}>
-	<button style:--scale={visible ? 1 : 0} onclick={show} onfocus={show}>
+	<button
+		style:--scale={visible ? 1 : 0}
+		aria-label="Open preferences and controls"
+		aria-expanded={visible}
+		aria-haspopup="true"
+		onclick={toggle}
+	>
 		<SwitchSvg />
 	</button>
 
@@ -42,7 +48,7 @@
 			class="menu-parent"
 			use:elevation={'menubar-menu-parent'}
 		>
-			<ActionCenter bind:is_theme_warning_dialog_open />
+			<ActionCenter bind:is_theme_warning_dialog_open on_open_app={hide} />
 		</div>
 	{/if}
 </div>
@@ -115,6 +121,11 @@
 
 			position: relative;
 		}
+	}
+
+	.container {
+		position: relative;
+		z-index: 2;
 	}
 
 	.menu-parent {
