@@ -31,6 +31,10 @@
 		>
 			<div class="indicator" style:translate="-{$progress_val}% 0"></div>
 		</div>
+
+		<button class="reload-hint" type="button" onclick={() => window.location.reload()}>
+			Taking a while? Reload the site.
+		</button>
 	</div>
 {/if}
 
@@ -83,6 +87,23 @@
 		height: 100%;
 
 		transform: translateX(-0%);
+	}
+
+	.reload-hint {
+		margin-top: -1.25rem;
+		padding: 0.3rem 0.55rem;
+		color: rgb(255 255 255 / 62%);
+		background: transparent;
+		font: 400 0.75rem/1.4 var(--system-font-family);
+		cursor: pointer;
+		transition: color 160ms ease;
+	}
+
+	.reload-hint:hover,
+	.reload-hint:focus-visible {
+		color: white;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	#audio {

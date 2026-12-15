@@ -2,11 +2,20 @@
 	import { preferences } from '🍎/state/preferences.svelte.ts';
 
 	const { menu }: { menu: any } = $props();
+	function handleAction(id: string) {
+		if (id === 'restart') {
+			window.top?.location.reload();
+			return;
+		}
+		if (['force-quit', 'shutdown', 'logout'].includes(id)) {
+			window.top?.location.assign('/');
+		}
+	}
 </script>
 
 <section class="container" class:dark={preferences.theme.scheme === 'dark'}>
-	{#each Object.entries(menu) as Array<[any, any]> as [_, val]}
-		<button class="menu-item" disabled={val.disabled}>{val.title}</button>
+	{#each Object.entries(menu) as Array<[any, any]> as [id, val]}
+		<button class="menu-item" disabled={val.disabled} onclick={() => handleAction(id)}>{val.title}</button>
 		{#if val.breakAfter}
 			<div class="divider"></div>
 		{/if}

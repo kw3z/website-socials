@@ -8,13 +8,13 @@ const entries: Project[] = [
     links: [{ label: 'Visit site', href: 'https://po-uta.vercel.app', kind: 'site' }],
   },
   {
-    id: 'cursors', title: 'My Cursor Pack', variant: 'standard', status: 'live', featured: false,
+    id: 'cursors', title: 'My Cursor Pack', variant: 'standard', status: 'live', featured: false, logo: 'cursor',
     description: 'A black cursor set with rounded shapes.', // TODO: confirm wording
     tags: ['Cursors'],
     links: [{ label: 'Repo', href: 'https://github.com/kw3z/blackplusRoundcursors', kind: 'repo' }],
   },
   {
-    id: 'hyprland', title: 'My Hyprland Dotfiles', variant: 'standard', status: 'live', featured: false,
+    id: 'hyprland', title: 'My Hyprland Dotfiles', variant: 'standard', status: 'live', featured: false, logo: 'arch-linux',
     description: 'My Hyprland desktop configuration.', // TODO: confirm wording
     tags: ['Linux', 'Dotfiles'],
     links: [{ label: 'Repo', href: 'https://github.com/kw3z/hyprland-dots', kind: 'repo' }],

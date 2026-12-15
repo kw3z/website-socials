@@ -1,7 +1,7 @@
 ---
 import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
 import archLinux from '../assets/images/projects/arch-linux.svg?raw';
-import animeIcon from '../assets/icons/interests/anime.svg?raw';
 import gamepadIcon from '../assets/icons/interests/gamepad.svg?raw';
 import pixelArtIcon from '../assets/icons/interests/pixel-art.svg?raw';
 
@@ -15,7 +15,7 @@ const archLinuxIcon = archLinux.replace('fill="#1793d1"', 'fill="currentColor"')
       <div><h3>Linux</h3><p>Arch Linux · Hyprland WM</p></div>
     </a>
     <a class="interest card glass" href="https://anilist.co/user/Quesz/" target="_blank" rel="noopener noreferrer" aria-label="Open my AniList profile">
-      <span class="interest-icon" aria-hidden="true" set:html={animeIcon}></span>
+      <span class="interest-icon anime-icon" aria-hidden="true"><Icon name="anilist" size={28} /></span>
       <div><h3>Anime</h3><p>Tracking what I watch</p></div>
     </a>
     <a class="interest card glass" href="https://steamcommunity.com/id/kw3sz/" target="_blank" rel="noopener noreferrer" aria-label="Open my Steam profile">
@@ -36,6 +36,7 @@ const archLinuxIcon = archLinux.replace('fill="#1793d1"', 'fill="currentColor"')
   .interest:hover,.interest:focus-visible { transform:translateY(-2px); box-shadow:var(--elev-2),inset 0 0 40px color-mix(in srgb,var(--accent) 8%,transparent); background:color-mix(in srgb,var(--glass-bg) 94%,var(--accent) 6%); }
   .interest-icon { flex:none; width:36px; height:36px; display:grid; place-items:center; border-radius:var(--radius-sm); background:var(--accent-subtle); color:var(--accent); transition:background var(--dur-fast) var(--ease-standard),color var(--dur-fast) var(--ease-standard); }
   .interest-icon :global(svg) { display:block; width:24px; height:24px; }
+  .anime-icon :global(svg) { width:28px; height:28px; }
   .arch-linux-icon { color:var(--accent); }
   .arch-linux-icon :global(svg) { display:block; width:30px; height:30px; }
   .interest div { flex: 1; min-width: 0; }

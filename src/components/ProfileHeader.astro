@@ -2,14 +2,13 @@
 import { Image } from 'astro:assets';
 import avatar from '../assets/images/avatar.png';
 import ThemeToggle from './ThemeToggle.astro';
-import ChristmasToggle from './ChristmasToggle.astro';
 import { profile } from '../data/profile';
 ---
 <header class="header">
   <div class="banner" aria-hidden="true">
     <img class="christmas-tree-photo" src="https://images.unsplash.com/photo-1638033983071-2313aa072038?auto=format&fit=crop&ixlib=rb-4.0.3&q=80&w=480" alt="" loading="lazy" decoding="async" />
   </div>
-  <div class="header-tools"><ThemeToggle /><ChristmasToggle /></div>
+  <div class="header-tools"><ThemeToggle /></div>
 
   <div class="avatar-wrap">
     <Image id="avatar" class="avatar" src={avatar} alt={`${profile.name}'s profile picture`} width={112} height={112} loading="eager" fetchpriority="high" />
@@ -26,7 +25,6 @@ import { profile } from '../data/profile';
 ╚██████╔╝ ╚██████╔╝ ███████╗ ███████║ ███████╗
  ╚══▀▀═╝   ╚═════╝  ╚══════╝ ╚══════╝ ╚══════╝</pre>
   </div>
-  <a class="tree-cta" href="/tree/">Open the Christmas wish tree</a>
 </header>
 
 <style>
@@ -72,10 +70,8 @@ import { profile } from '../data/profile';
   .handle { color: var(--text-muted); }
   .bio { font-family: var(--font-display); font-style: italic; font-size: 1rem; line-height: 1.5; color: var(--text-muted); max-width: 40ch; margin-top: var(--space-2); }
   .ascii-mark { max-width: 100%; overflow-x: auto; margin: var(--space-2) 0 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background-color: var(--surface-sunken); background-image: var(--ascii-gradient); background-size: 100% 100%; background-repeat: no-repeat; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font: 500 clamp(5px, 1.1vw, 8px)/1.3 var(--font-mono); white-space: pre; }
-  .tree-cta { display:inline-flex; width:max-content; max-width:calc(100% - 2 * var(--space-6)); margin:var(--space-2) var(--space-6) 0; padding:5px 0; color:var(--text-muted); font:600 .8rem/1.35 var(--font-ui); text-decoration:none; text-decoration-color:var(--accent); text-decoration-thickness:2px; text-underline-offset:4px; transition:color var(--dur-fast),text-decoration-color var(--dur-fast); }
-  .tree-cta:hover,.tree-cta:focus-visible { color:var(--accent); text-decoration:underline; }
   :global(:root[data-theme='light']) .ascii-mark { background-image: linear-gradient(90deg, #2878A5 0%, #0F6E6A 52%, #C45D42 100%); }
   :global(:root[data-theme='dark']) .ascii-mark { background-image: linear-gradient(90deg, #5ED6CC 0%, #D8C49B 52%, #F08A6E 100%); }
   :global(:root[data-mode='pixel']) .ascii-mark { background-image: linear-gradient(90deg, #91A9C2 0%, #8BCB8B 52%, #A8E84F 100%); }
-  @media (prefers-reduced-motion: reduce) { .banner::after { animation:none; } .christmas-tree-photo,.tree-cta { transition:none; } }
+  @media (prefers-reduced-motion: reduce) { .banner::after { animation:none; } .christmas-tree-photo { transition:none; } }
 </style>

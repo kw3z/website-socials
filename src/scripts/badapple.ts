@@ -181,7 +181,7 @@ export function initBadApple() {
       await loadChunk(0);
       drawFrame(0);
       play.disabled = false;
-      setStatus('Ready · press play');
+      setStatus('');
     } catch (error) {
       console.error('Bad Apple failed to initialize:', error);
       frameDisplay.textContent = 'Bad Apple frames are unavailable right now.';

@@ -12,6 +12,21 @@ function current(): Choice {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+function restoreAfterDesktopReturn() {
+  if (location.pathname.startsWith('/macos/')) return;
+  let saved: string | null = null;
+  try { saved = localStorage.getItem('quesz.theme'); } catch { /* use the current page theme */ }
+  if (saved !== 'os') return;
+  try { localStorage.removeItem('quesz.theme'); } catch { /* restore this page anyway */ }
+  delete root.dataset.mode;
+  delete root.dataset.theme;
+  syncButtons();
+}
+
+function syncButtons() {
+  buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === current())));
+}
+
 function apply(choice: Choice) {
   if (choice === 'os') {
     try { localStorage.setItem('quesz.theme', 'os'); } catch { /* The desktop still opens for this visit. */ }
@@ -36,4 +51,6 @@ function apply(choice: Choice) {
 }
 
 buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.themeChoice as Choice)));
-buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === current())));
+restoreAfterDesktopReturn();
+syncButtons();
+window.addEventListener('pageshow', restoreAfterDesktopReturn);

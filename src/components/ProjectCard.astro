@@ -6,11 +6,13 @@ import type { Project } from '../data/schema';
 import tmtbl from '../assets/images/projects/tmtbl.png';
 import orbit from '../assets/images/projects/orbit.png';
 import poUta from '../assets/images/projects/po-uta.svg?url';
+import archLinux from '../assets/images/projects/arch-linux.svg?url';
 
 interface Props { project: Project; }
 const { project: p } = Astro.props;
-const logos: Record<string, ImageMetadata | string> = { tmtbl, orbit, 'po-uta': poUta };
+const logos: Record<string, ImageMetadata | string> = { tmtbl, orbit, 'po-uta': poUta, 'arch-linux': archLinux };
 const logo = p.logo ? logos[p.logo] : undefined;
+const projectIcon = p.logo === 'cursor' ? 'cursor' : undefined;
 const domain = (u: string) => new URL(u).host.replace(/^www\./, '') + new URL(u).pathname.replace(/\/$/, '');
 
 // Whole card is a link only for single-link projects.
@@ -21,6 +23,7 @@ const single = p.links.length === 1 ? p.links[0]! : null;
     {typeof logo === 'string'
       ? <img class="logo" src={logo} alt="" width="40" height="40" loading="lazy" />
       : logo && <Image class="logo" src={logo} alt="" width={40} height={40} loading="lazy" />}
+    {projectIcon && <span class="logo icon-logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5.366 7.94C4.658 6.169 4.334 5.36 4.847 4.847C5.36 4.334 6.169 4.658 7.94 5.366L17.23 9.082C19.634 10.043 20.566 10.417 20.506 11.221C20.446 12.025 19.468 12.255 16.948 12.848L14.063 13.527C13.883 13.569 13.759 13.598 13.679 13.679C13.598 13.759 13.569 13.883 13.527 14.063L12.848 16.948C12.255 19.468 12.025 20.446 11.221 20.506C10.417 20.566 10.043 19.634 9.082 17.23Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg></span>}
     <div class="titles">
       <h3>{single ? <a class="stretch" href={single.href} target="_blank" rel="noopener noreferrer">{p.title}<span class="visually-hidden"> (opens in new tab)</span></a> : p.title}</h3>
       <div class="tags">
@@ -60,6 +63,7 @@ const single = p.links.length === 1 ? p.links[0]! : null;
   .card.standard:hover, .card.upcoming:hover { transform: translateY(-2px); }
   .head { display: flex; gap: var(--space-3); align-items: flex-start; }
   .logo { flex: none; width: 40px; height: 40px; border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--border); }
+  .icon-logo { display:grid; place-items:center; color:var(--accent); background:var(--accent-subtle); }
   .titles { display: grid; gap: var(--space-2); min-width: 0; flex: 1; }
   h3 { font: 600 1.0625rem/1.35 var(--font-ui); letter-spacing: -.005em; }
   .stretch::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-lg); }
